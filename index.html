@@ -3,16 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>VATIELHE 3.1 • Relógio & GPS</title>
+    <title>VATIELHE 3.1 • Definitivo</title>
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
 
         html, body {
+            width: 100%;
             height: 100%;
             height: 100dvh;
             background-color: #0d0e15;
@@ -29,30 +31,31 @@
             display: flex;
             flex-direction: column;
             margin: 0 auto;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+            position: relative;
         }
 
         /* Cabeçalho */
         .chat-header {
-            padding: 10px 15px;
+            padding: 10px 12px;
             background: #1c1f2e;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid #2a2e43;
+            z-index: 100;
             flex-shrink: 0;
         }
 
         .ai-info {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .avatar {
-            font-size: 24px;
-            width: 40px;
-            height: 40px;
+            font-size: 22px;
+            width: 38px;
+            height: 38px;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -61,19 +64,19 @@
             transition: all 0.3s ease;
         }
 
-        .avatar.neutro { background: #2a2e43; box-shadow: 0 0 8px rgba(255, 255, 255, 0.1); }
-        .avatar.bravo { background: #5a1a1a; box-shadow: 0 0 10px #ff3333; }
-        .avatar.feliz { background: #1a5a2a; box-shadow: 0 0 10px #33ff66; }
-        .avatar.triste { background: #1a3a5a; box-shadow: 0 0 10px #3399ff; }
-        .avatar.ironico { background: #4a1a5a; box-shadow: 0 0 10px #cc33ff; }
+        .avatar.neutro { background: #2a2e43; }
+        .avatar.bravo { background: #5a1a1a; box-shadow: 0 0 8px #ff3333; }
+        .avatar.feliz { background: #1a5a2a; box-shadow: 0 0 8px #33ff66; }
+        .avatar.triste { background: #1a3a5a; box-shadow: 0 0 8px #3399ff; }
+        .avatar.ironico { background: #4a1a5a; box-shadow: 0 0 8px #cc33ff; }
 
         .ai-info h2 {
-            font-size: 15px;
+            font-size: 14px;
             color: #ff9900;
         }
 
         #ai-mood-status {
-            font-size: 11px;
+            font-size: 10px;
             color: #aaa;
             display: block;
         }
@@ -81,49 +84,53 @@
         .header-right {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
+            z-index: 101;
         }
 
         .real-time-info {
             font-family: monospace;
-            font-size: 11px;
+            font-size: 10px;
             background: #0d0e15;
-            padding: 5px 8px;
+            padding: 4px 6px;
             border-radius: 6px;
             border: 1px solid #2a2e43;
             color: #ff9900;
             text-align: right;
-            line-height: 1.3;
+            line-height: 1.2;
             cursor: pointer;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 6px;
+            pointer-events: auto;
         }
 
         .icon-btn {
             background: #25293c;
             border: 1px solid #353b54;
             color: #fff;
-            width: 34px;
-            height: 34px;
+            width: 36px;
+            height: 36px;
             border-radius: 8px;
             cursor: pointer;
             font-size: 15px;
             display: flex;
             justify-content: center;
             align-items: center;
+            pointer-events: auto;
+        }
+
+        .icon-btn:active {
+            background: #ff9900;
+            color: #000;
         }
 
         /* Painel de Configurações da API */
         #settings-panel {
             background: #181b28;
-            padding: 12px 15px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             gap: 8px;
             border-bottom: 1px solid #2a2e43;
+            z-index: 90;
             flex-shrink: 0;
         }
 
@@ -151,7 +158,7 @@
             background: #ff9900;
             color: #000;
             border: none;
-            padding: 8px 14px;
+            padding: 8px 12px;
             border-radius: 6px;
             font-weight: bold;
             cursor: pointer;
@@ -213,11 +220,12 @@
 
         /* Área de Input Fixa na Base */
         .chat-input-area {
-            padding: 12px 15px;
+            padding: 12px;
             background: #1c1f2e;
             display: flex;
-            gap: 10px;
+            gap: 8px;
             border-top: 1px solid #2a2e43;
+            z-index: 100;
             flex-shrink: 0;
         }
 
@@ -230,6 +238,7 @@
             color: #fff;
             font-size: 14px;
             outline: none;
+            pointer-events: auto;
         }
 
         .chat-input-area input:focus {
@@ -239,7 +248,8 @@
         .chat-input-area button {
             background: #ff9900;
             border: none;
-            width: 46px;
+            width: 48px;
+            height: 44px;
             border-radius: 8px;
             font-size: 18px;
             font-weight: bold;
@@ -248,6 +258,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            pointer-events: auto;
         }
 
         .chat-input-area button:disabled {
@@ -268,29 +279,26 @@
                 </div>
             </div>
             <div class="header-right">
-                <!-- Relógio e Localização em tempo real -->
-                <div id="real-time-display" class="real-time-info" onclick="requestGPS()" title="Toque para atualizar GPS">
-                    <span id="clock-time">00:00:00</span><br>
-                    <span id="gps-location" style="font-size:9px; color:#aaa;">Buscando GPS...</span>
+                <div id="real-time-display" class="real-time-info" onclick="window.requestGPS()" title="Toque para atualizar GPS">
+                    <span id="clock-time">--:--:--</span><br>
+                    <span id="gps-location" style="font-size:8px; color:#aaa;">GPS...</span>
                 </div>
-                <div class="header-actions">
-                    <button class="icon-btn" title="Limpar conversa" onclick="clearChat()">🗑️</button>
-                    <button class="icon-btn" title="Configurar API" onclick="toggleSettings()">⚙️</button>
-                </div>
+                <button class="icon-btn" id="clear-btn" title="Limpar conversa">🗑️</button>
+                <button class="icon-btn" id="settings-btn" title="Configurar API">⚙️</button>
             </div>
         </header>
 
         <!-- Painel de Configurações da API -->
         <div id="settings-panel" class="hidden">
             <div class="settings-row">
-                <select id="provider-select" onchange="updateProviderPlaceholder()">
-                    <option value="groq">Groq (Llama 3 - Rápido/Grátis)</option>
+                <select id="provider-select">
+                    <option value="groq">Groq (Llama 3.3 - Rápido/Grátis)</option>
                     <option value="openai">OpenAI (GPT-4o-mini)</option>
                 </select>
             </div>
             <div class="settings-row">
                 <input type="password" id="api-key-input" placeholder="Cole sua API Key aqui...">
-                <button onclick="saveSettings()">Salvar</button>
+                <button id="save-settings-btn">Salvar</button>
             </div>
         </div>
 
@@ -304,132 +312,139 @@
 
         <!-- Entrada de Texto -->
         <div class="chat-input-area">
-            <input type="text" id="user-input" placeholder="Manda a letra..." onkeypress="handleKeyPress(event)">
-            <button id="send-btn" onclick="sendMessage()">➔</button>
+            <input type="text" id="user-input" placeholder="Manda a letra..." autocomplete="off">
+            <button id="send-btn">➔</button>
         </div>
     </div>
 
     <script>
+        // Variáveis Globais
         let apiKey = localStorage.getItem("vatielhe_api_key") || "";
         let provider = localStorage.getItem("vatielhe_provider") || "groq";
         let conversationHistory = [];
         let currentLocationData = "Localização não obtida";
 
-        // Inicializar inputs com valores salvos e carregar GPS e Relógio
-        window.addEventListener('DOMContentLoaded', () => {
-            const keyInput = document.getElementById("api-key-input");
-            const provSelect = document.getElementById("provider-select");
-            if (keyInput) keyInput.value = apiKey;
-            if (provSelect) provSelect.value = provider;
-            updateProviderPlaceholder();
-            
-            initClock();
-            requestGPS();
-        });
+        // Funções Globais expostas para garantir funcionamento no Mobile
+        window.toggleSettings = function() {
+            const panel = document.getElementById("settings-panel");
+            if (panel) panel.classList.toggle("hidden");
+        };
 
-        // Relógio em tempo real
-        function initClock() {
-            setInterval(() => {
-                const now = new Date();
-                const timeString = now.toLocaleTimeString('pt-BR');
-                const clockEl = document.getElementById("clock-time");
-                if (clockEl) clockEl.textContent = timeString;
-            }, 1000);
-        }
+        window.clearChat = function() {
+            conversationHistory = [];
+            const chatBox = document.getElementById("chat-messages");
+            if (chatBox) {
+                chatBox.innerHTML = `
+                    <div class="message ai-message neutro">
+                        <div class="mood-tag">😐 Neutro</div>
+                        <div>Memória limpa. Começa de novo, vai.</div>
+                    </div>
+                `;
+            }
+            updateMoodUI("neutro");
+        };
 
-        // Obter Localização Real via GPS do Navegador
-        function requestGPS() {
+        window.requestGPS = function() {
             const gpsEl = document.getElementById("gps-location");
             if (!navigator.geolocation) {
-                gpsEl.textContent = "GPS não suportado";
+                if (gpsEl) gpsEl.textContent = "Sem GPS";
                 return;
             }
 
-            gpsEl.textContent = "Buscando GPS...";
+            if (gpsEl) gpsEl.textContent = "Buscando...";
             navigator.geolocation.getCurrentPosition(
                 async (position) => {
                     const lat = position.coords.latitude;
                     const lon = position.coords.longitude;
-                    
                     try {
-                        // Usando API gratuita de Geocodificação Reversa baseada em coordenadas
                         const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10`);
                         const data = await res.json();
-                        const city = data.address.city || data.address.town || data.address.municipality || "Região Desconhecida";
+                        const city = data.address.city || data.address.town || data.address.municipality || "Região";
                         const state = data.address.state || "";
-                        
                         currentLocationData = `${city}, ${state} (Lat: ${lat.toFixed(2)}, Lon: ${lon.toFixed(2)})`;
-                        gpsEl.textContent = `${city}`;
+                        if (gpsEl) gpsEl.textContent = `${city}`;
                     } catch (e) {
                         currentLocationData = `Lat: ${lat.toFixed(4)}, Lon: ${lon.toFixed(4)}`;
-                        gpsEl.textContent = "GPS Ativo 📍";
+                        if (gpsEl) gpsEl.textContent = "GPS Ativo 📍";
                     }
                 },
                 (error) => {
-                    gpsEl.textContent = "GPS Negado ⚠️";
-                    currentLocationData = "Localização indisponível (permissão negada)";
+                    if (gpsEl) gpsEl.textContent = "GPS Negado ⚠️";
+                    currentLocationData = "Localização indisponível";
                 },
                 { timeout: 10000, maximumAge: 60000 }
             );
-        }
+        };
 
-        function toggleSettings() {
-            const panel = document.getElementById("settings-panel");
-            panel.classList.toggle("hidden");
-        }
-
-        function updateProviderPlaceholder() {
-            const selected = document.getElementById("provider-select").value;
-            const input = document.getElementById("api-key-input");
-            input.placeholder = selected === "groq" 
-                ? "Chave Groq (gsk_...)" 
-                : "Chave OpenAI (sk-...)";
-        }
-
-        function saveSettings() {
-            apiKey = document.getElementById("api-key-input").value.trim();
-            provider = document.getElementById("provider-select").value;
-            localStorage.setItem("vatielhe_api_key", apiKey);
-            localStorage.setItem("vatielhe_provider", provider);
-            alert("Chave e provedor salvos com sucesso!");
-            toggleSettings();
-        }
-
-        function clearChat() {
-            conversationHistory = [];
-            const chatBox = document.getElementById("chat-messages");
-            chatBox.innerHTML = `
-                <div class="message ai-message neutro">
-                    <div class="mood-tag">😐 Neutro</div>
-                    <div>Memória limpa. Começa de novo, vai.</div>
-                </div>
-            `;
-            updateMoodUI("neutro");
-        }
-
-        function handleKeyPress(event) {
-            if (event.key === "Enter") {
-                sendMessage();
+        // Inicialização robusta com addEventListener
+        document.addEventListener("DOMContentLoaded", () => {
+            const keyInput = document.getElementById("api-key-input");
+            const provSelect = document.getElementById("provider-select");
+            
+            if (keyInput) keyInput.value = apiKey;
+            if (provSelect) {
+                provSelect.value = provider;
+                provSelect.addEventListener("change", (e) => {
+                    keyInput.placeholder = e.target.value === "groq" ? "Chave Groq (gsk_...)" : "Chave OpenAI (sk-...)";
+                });
+                // Definir placeholder inicial
+                keyInput.placeholder = provSelect.value === "groq" ? "Chave Groq (gsk_...)" : "Chave OpenAI (sk-...)";
             }
+
+            // Atribuir eventos de clique explicitamente com addEventListener para blindar contra falhas mobile
+            document.getElementById("settings-btn").addEventListener("click", window.toggleSettings);
+            document.getElementById("clear-btn").addEventListener("click", window.clearChat);
+            document.getElementById("save-settings-btn").addEventListener("click", () => {
+                apiKey = keyInput ? keyInput.value.trim() : "";
+                provider = provSelect ? provSelect.value : "groq";
+                localStorage.setItem("vatielhe_api_key", apiKey);
+                localStorage.setItem("vatielhe_provider", provider);
+                alert("Configurações salvas com sucesso!");
+                window.toggleSettings();
+            });
+
+            const sendBtn = document.getElementById("send-btn");
+            const userInput = document.getElementById("user-input");
+
+            sendBtn.addEventListener("click", sendMessage);
+            userInput.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") sendMessage();
+            });
+
+            // Iniciar Relógio e GPS
+            initClock();
+            window.requestGPS();
+        });
+
+        function initClock() {
+            const updateClock = () => {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('pt-BR');
+                const clockEl = document.getElementById("clock-time");
+                if (clockEl) clockEl.textContent = timeString;
+            };
+            updateClock();
+            setInterval(updateClock, 1000);
         }
 
         async function sendMessage() {
             const inputField = document.getElementById("user-input");
             const sendBtn = document.getElementById("send-btn");
-            const text = inputField.value.trim();
+            if (!inputField) return;
             
+            const text = inputField.value.trim();
             if (!text) return;
 
             if (!apiKey) {
                 alert("Insira sua chave de API nas configurações (engrenagem ⚙️) no topo!");
-                toggleSettings();
+                window.toggleSettings();
                 return;
             }
 
             appendUserMessage(text);
             inputField.value = "";
             inputField.disabled = true;
-            sendBtn.disabled = true;
+            if (sendBtn) sendBtn.disabled = true;
 
             conversationHistory.push({ role: "user", content: text });
             if (conversationHistory.length > 12) conversationHistory.shift();
@@ -501,13 +516,14 @@
                 updateMoodUI("bravo");
             } finally {
                 inputField.disabled = false;
-                sendBtn.disabled = false;
+                if (sendBtn) sendBtn.disabled = false;
                 inputField.focus();
             }
         }
 
         function appendUserMessage(text) {
             const chatMessages = document.getElementById("chat-messages");
+            if (!chatMessages) return;
             const div = document.createElement("div");
             div.className = "message user-message";
             div.textContent = text;
@@ -517,6 +533,7 @@
 
         function appendLoadingMessage() {
             const chatMessages = document.getElementById("chat-messages");
+            if (!chatMessages) return "";
             const div = document.createElement("div");
             const id = "load_" + Date.now();
             div.id = id;
@@ -529,6 +546,7 @@
 
         function appendAIMessage(text, mood) {
             const chatMessages = document.getElementById("chat-messages");
+            if (!chatMessages) return;
             const div = document.createElement("div");
             div.className = `message ai-message ${mood}`;
 
@@ -550,28 +568,4 @@
             div.appendChild(tag);
             div.appendChild(body);
             chatMessages.appendChild(div);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
-        function removeMessage(id) {
-            const el = document.getElementById(id);
-            if (el) el.remove();
-        }
-
-        function updateMoodUI(mood) {
-            const avatar = document.getElementById("ai-avatar");
-            const status = document.getElementById("ai-mood-status");
-
-            avatar.className = `avatar ${mood}`;
-
-            const statusMap = {
-                neutro: { text: "Humor: Neutro 😐", icon: "💀" },
-                bravo: { text: "Humor: Irritado 🤬", icon: "👹" },
-                feliz: { text: "Humor: De boa 🚀", icon: "😎" },
-                triste: { text: "Humor: Desanimado 🌧️", icon: "🥺" },
-                ironico: { text: "Humor: Sarcástico 💅", icon: "🦊" }
-            };
-
-            const current = statusMap[mood] || statusMap.neutro;
-            status.textContent = current.text;
-         
+            chatMessages.scrollTop = chatMessages.
