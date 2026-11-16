@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VATIELHE 3.1 • IA com Humor Dinâmico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            background-color: #090a0f;
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Animações de Entrada e Pulso */
+        @keyframes msgSlideIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .msg-animate {
+            animation: msgSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Estados Visuais do Avatar por Humor */
+        .avatar-box {
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .mood-neutro { background: #1e2235; border-color: #3b4262; box-shadow: 0 0 12px rgba(148, 163, 184, 0.15); }
+        .mood-bravo  { background: #451212; border-color: #ef4444; box-shadow: 0 0 18px rgba(239, 68, 68, 0.55); }
+        .mood-feliz  { background: #0f3d22; border-color: #22c55e; box-shadow: 0 0 18px rgba(34, 197, 94, 0.55); }
+        .mood-triste { background: #102a4c; border-color: #3b82f6; box-shadow: 0 0 18px rgba(59, 130, 246, 0.55); }
+        .mood-ironico{ background: #36134a; border-color: #c084fc; box-shadow: 0 0 18px rgba(192, 132, 252, 0.55); }
+
+        /* Bordas das Mensagens da IA */
+        .bubble-neutro  { border-left: 4px solid #94a3b8; }
+        .bubble-bravo   { border-left: 4px solid #ef4444; }
+        .bubble-feliz   { border-left: 4px solid #22c55e; }
+        .bubble-triste  { border-left: 4px solid #3b82f6; }
+        .bubble-ironico { border-left: 4px solid #c084fc; }
+
+        /* Scrollbar personalizada */
+        #chat-messages::-webkit-scrollbar {
+            width: 5px;
+        }
+        #chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #chat-messages::-webkit-scrollbar-thumb {
+            background: #262b40;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="flex justify-center items-center">
+
+    <!-- Container Principal Mobile-First -->
+    <div class="w-full max-w-lg h-full bg-[#11131d] flex flex-col relative shadow-2xl sm:border-x sm:border-[#1f2438]">
+        
+        <!-- 1. Cabeçalho Fixo -->
+        <header class="px-3.5 py-2.5 bg-[#171a28] border-b border-[#252a40] flex items-center justify-between z-30 shrink-0">
+            <!-- Avatar e Status -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div id="ai-avatar" class="avatar-box mood-neutro w-11 h-11 rounded-2xl border-2 flex items-center justify-center text-2xl shrink-0 select-none">
+                    💀
+                </div>
+                <div class="truncate">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-sm sm:text-base font-bold text-amber-400 tracking-wide">VATIELHE 3.1</h1>
+                        <span id="mode-badge" class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold uppercase">Simulação</span>
+                    </div>
+                    <span id="ai-mood-status" class="text-xs text-gray-400 block truncate">Humor: Neutro 😐</span>
+                </div>
+            </div>
+
+            <!-- Relógio, GPS e Ações -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <!-- Visor Relógio & GPS -->
+                <button type="button" id="gps-refresh-btn" title="Toque para atualizar GPS" class="bg-[#0c0e16] hover:bg-[#141724] active:scale-95 transition border border-[#282e47] rounded-xl px-2 py-1 text-right cursor-pointer">
+                    <div id="clock-time" class="font-mono-tech text-[11px] font-bold text-amber-400 leading-tight">--:--:--</div>
+                    <div id="gps-location" class="text-[9px] text-gray-400 leading-tight max-w-[85px] truncate">Buscando GPS...</div>
+                </button>
+
+                <!-- Botão Lixeira -->
+                <button type="button" id="clear-btn" title="Limpar conversa" class="w-9 h-9 rounded-xl bg-[#202538] hover:bg-red-500/20 hover:border-red-500/40 active:scale-90 transition border border-[#2f3652] flex items-center justify-center text-base cursor-pointer">
+                    🗑️
+                </button>
+
+                <!-- Botão Engrenagem -->
+                <button type="button" id="settings-btn" title="Configurar API" class="w-9 h-9 rounded-xl bg-[#202538] hover:bg-amber-500/20 hover:border-amber-500/40 active:scale-90 transition border border-[#2f3652] flex items-center justify-center text-base cursor-pointer">
+                    ⚙️
+                </button>
+            </div>
+        </header>
+
+        <!-- Notificação Toast Customizada (Substitui alert()) -->
+        <div id="toast-box" class="hidden mx-3 mt-2 px-3.5 py-2.5 rounded-xl bg-[#1e2336] border border-amber-500/40 text-xs text-amber-200 shadow-lg z-40 flex items-center justify-between gap-2">
+            <span id="toast-text">Mensagem do sistema</span>
+            <button type="button" id="toast-close" class="text-gray-400 hover:text-white font-bold px-1">✕</button>
+        </div>
+
+        <!-- 2. Painel de Configurações da API -->
+        <section id="settings-panel" class="hidden bg-[#151826] border-b border-[#282e47] p-3.5 space-y-3 z-20 shrink-0 shadow-xl">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Conexão Neural (API em Tempo Real)</span>
+                <span id="api-status-indicator" class="text-[11px] text-gray-400">Modo Offline Ativo</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2">
+                <div>
+                    <label class="block text-[11px] text-gray-400 mb-1">Provedor de IA</label>
+                    <select id="provider-select" class="w-full bg-[#0b0d14] border border-[#2c334d] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                        <option value="groq">Groq (Llama 3.3 70B • Ultra Rápido / Grátis)</option>
+                        <option value="openai">OpenAI (GPT-4o-mini)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] text-gray-400 mb-1">Chave de API (Salva localmente no seu navegador)</label>
+                    <div class="flex gap-2">
+                        <input type="password" id="api-key-input" placeholder="Cole sua API Key (gsk_... ou sk-...)" class="flex-1 bg-[#0b0d14] border border-[#2c334d] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                        <button type="button" id="save-settings-btn" class="bg-amber-500 hover:bg-amber-400 active:scale-95 transition text-black font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">
+                            Salvar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal de Escolha: Testar Modo Offline ou Configurar API -->
+        <div id="no-key-modal" class="hidden absolute inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+            <div class="bg-[#181c2c] border border-[#2f3652] rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-xl">⚡</div>
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Nenhuma API Key Configurada</h3>
+                        <p class="text-xs text-gray-400">Como você deseja continuar?</p>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-300 leading-relaxed">
+                    Você ainda não inseriu uma chave da <b>Groq</b> ou <b>OpenAI</b>. Você pode testar os humores agora mesmo no <b>Modo Simulação Offline</b> ou abrir as configurações para colar sua chave real.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                    <button type="button" id="modal-sim-btn" class="flex-1 bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
+                        Testar Modo Simulado
+                    </button>
+                    <button type="button" id="modal-cfg-btn" class="flex-1 bg-[#252b42] hover:bg-[#303854] text-white font-semibold text-xs py-2.5 px-3 rounded-xl border border-[#3a4263] transition cursor-pointer">
+                        Configurar API (⚙️)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Área de Mensagens Rolável -->
+        <main id="chat-messages" class="flex-1 p-4 overflow-y-auto flex flex-col gap-3">
+            <div class="message msg-animate bg-[#1a1e2e] text-gray-100 self-start rounded-2xl rounded-bl-sm px-3.5 py-2.5 max-w-[85%] bubble-neutro shadow-md">
+                <div class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/10 text-gray-300 mb-1">
+                    😐 Neutro
+                </div>
+                <p class="text-sm leading-relaxed">O que foi agora? Manda logo a letra antes que me dê preguiça.</p>
+            </div>
+        </main>
+
+        <!-- Sugestões Rápidas para Teste -->
+        <div class="px-3 py-1.5 bg-[#131622] border-t border-[#1f2438] flex gap-1.5 overflow-x-auto shrink-0 no-scrollbar">
+            <button type="button" class="quick-prompt shrink-0 text-[11px] bg-[#1d2236] hover:bg-[#272e47] text-gray-300 px-2.5 py-1 rounded-lg border border-[#2c334f] transition cursor-pointer" data-text="Que horas são e onde eu tô agora?">
+                📍 Hora & GPS
+            </button>
+            <button type="button" class="quick-prompt shrink-0 text-[11px] bg-[#1d2236] hover:bg-[#272e47] text-gray-300 px-2.5 py-1 rounded-lg border border-[#2c334f] transition cursor-pointer" data-text="Você é um gênio, mandou muito bem!">
+                😄 Elogiar
+            </button>
+            <button type="button" class="quick-prompt shrink-0 text-[11px] bg-[#1d2236] hover:bg-[#272e47] text-gray-300 px-2.5 py-1 rounded-lg border border-[#2c334f] transition cursor-pointer" data-text="Você é muito lento e inútil!">
+                🤬 Provocar
+            </button>
+            <button type="button" class="quick-prompt shrink-0 text-[11px] bg-[#1d2236] hover:bg-[#272e47] text-gray-300 px-2.5 py-1 rounded-lg border border-[#2c334f] transition cursor-pointer" data-text="Ninguém liga pra mim hoje, tô meio pra baixo...">
+                😢 Desabafar
+            </button>
+        </div>
+
+        <!-- 4. Barra de Input Fixa na Base -->
+        <footer class="p-3 bg-[#171a28] border-t border-[#252a40] flex items-center gap-2 z-30 shrink-0">
+            <input 
+                type="text" 
+                id="user-input" 
+                placeholder="Manda a letra..." 
+                autocomplete="off"
+                class="flex-1 bg-[#0c0e16] border border-[#2a304a] focus:border-amber-400 rounded-xl px-3.5 py-3 text-sm text-white placeholder-gray-500 focus:outline-none transition"
+            >
+            <button 
+                type="button" 
+                id="send-btn" 
+                aria-label="Enviar mensagem"
+                class="w-12 h-11 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 disabled:bg-gray-700 disabled:text-gray-400 text-black font-bold text-lg flex items-center justify-center transition cursor-pointer shrink-0 shadow-md"
+            >
+                ➔
+            </button>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            // Estado da Aplicação
+            let apiKey = localStorage.getItem("vatielhe_api_key") || "";
+            let provider = localStorage.getItem("vatielhe_provider") || "groq";
+            let simulationMode = localStorage.getItem("vatielhe_sim_mode") === "true";
+            let pendingMessage = "";
+            let conversationHistory = [];
+            let currentLocationData = "Localização não obtida";
+            let currentCityShort = "Sem GPS";
+
+            // Referências DOM
+            const chatMessages = document.getElementById("chat-messages");
+            const userInput = document.getElementById("user-input");
+            const sendBtn = document.getElementById("send-btn");
+            const settingsPanel = document.getElementById("settings-panel");
+            const settingsBtn = document.getElementById("settings-btn");
+            const clearBtn = document.getElementById("clear-btn");
+            const saveSettingsBtn = document.getElementById("save-settings-btn");
+            const providerSelect = document.getElementById("provider-select");
+            const apiKeyInput = document.getElementById("api-key-input");
+            const gpsRefreshBtn = document.getElementById("gps-refresh-btn");
+            const modeBadge = document.getElementById("mode-badge");
+            const apiStatusIndicator = document.getElementById("api-status-indicator");
+            const noKeyModal = document.getElementById("no-key-modal");
+            const modalSimBtn = document.getElementById("modal-sim-btn");
+            const modalCfgBtn = document.getElementById("modal-cfg-btn");
+            const toastBox = document.getElementById("toast-box");
+            const toastText = document.getElementById("toast-text");
+            const toastClose = document.getElementById("toast-close");
+
+            // Sistema de Notificação Toast (Sem alert())
+            function showToast(msg) {
+                toastText.textContent = msg;
+                toastBox.classList.remove("hidden");
+                clearTimeout(window._toastTimer);
+                window._toastTimer = setTimeout(() => {
+                    toastBox.classList.add("hidden");
+                }, 4000);
+            }
+
+            toastClose.addEventListener("click", () => toastBox.classList.add("hidden"));
+
+            // Atualizar Badge de Status (API Real vs Simulação)
+            function updateConnectionBadge() {
+                if (apiKey) {
+                    modeBadge.textContent = provider === "groq" ? "Groq API" : "OpenAI API";
+                    modeBadge.className = "text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold uppercase";
+                    apiStatusIndicator.textContent = "Chave Configurada ✓";
+                    apiStatusIndicator.className = "text-[11px] text-emerald-400 font-medium";
+                } else {
+                    modeBadge.textContent = "Simulação";
+                    modeBadge.className = "text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold uppercase";
+                    apiStatusIndicator.textContent = "Sem chave (Modo Simulado)";
+                    apiStatusIndicator.className = "text-[11px] text-amber-400";
+                }
+            }
+
+            // 1. Relógio em Tempo Real (HH:MM:SS)
+            function startClock() {
+                const clockEl = document.getElementById("clock-time");
+                const tick = () => {
+                    const now = new Date();
+                    clockEl.textContent = now.toLocaleTimeString("pt-BR", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        second: "2-digit"
+                    });
+                };
+                tick();
+                setInterval(tick, 1000);
+            }
+
+            // 2. Localização GPS + Geocodificação Reversa (Nominatim)
+            function fetchGPS() {
+                const gpsEl = document.getElementById("gps-location");
+                if (!("geolocation" in navigator)) {
+                    gpsEl.textContent = "GPS Indisp.";
+                    currentLocationData = "Navegador sem suporte a GPS";
+                    return;
+                }
+
+                gpsEl.textContent = "Localizando...";
+                navigator.geolocation.getCurrentPosition(
+                    async (pos) => {
+                        const lat = pos.coords.latitude;
+                        const lon = pos.coords.longitude;
+                        try {
+                            const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10`;
+                            const res = await fetch(url, {
+                                headers: { "Accept-Language": "pt-BR" }
+                            });
+                            const data = await res.json();
+                            const addr = data.address || {};
+                            const city = addr.city || addr.town || addr.village || addr.municipality || "Local Detectado";
+                            const state = addr.state || "";
+                            currentCityShort = city;
+                            currentLocationData = `${city}${state ? ", " + state : ""} (Lat: ${lat.toFixed(3)}, Lon: ${lon.toFixed(3)})`;
+                            gpsEl.textContent = `📍 ${city}`;
+                        } catch (err) {
+                            currentCityShort = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+                            currentLocationData = `Coordenadas: Lat ${lat.toFixed(4)}, Lon ${lon.toFixed(4)}`;
+                            gpsEl.textContent = "📍 GPS Ativo";
+                        }
+                    },
+                    (err) => {
+                        gpsEl.textContent = "GPS Negado";
+                        currentLocationData = "Usuário não autorizou o GPS";
+                    },
+                    { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+                );
+            }
+
+            // Controles de Interface
+            settingsBtn.addEventListener("click", () => {
+                settingsPanel.classList.toggle("hidden");
+            });
+
+            gpsRefreshBtn.addEventListener("click", () => {
+                fetchGPS();
+                showToast("Atualizando coordenadas GPS...");
+            });
+
+            providerSelect.addEventListener("change", () => {
+                apiKeyInput.placeholder = providerSelect.value === "groq"
+                    ? "Cole sua chave Groq (gsk_...)"
+                    : "Cole sua chave OpenAI (sk-...)";
+            });
+
+            saveSettingsBtn.addEventListener("click", () => {
+                apiKey = apiKeyInput.value.trim();
+                provider = providerSelect.value;
+                localStorage.setItem("vatielhe_api_key", apiKey);
+                localStorage.setItem("vatielhe_provider", provider);
+                if (apiKey) {
+                    simulationMode = false;
+                    localStorage.setItem("vatielhe_sim_mode", "false");
+                    showToast("API Key salva! Conexão em tempo real ativada.");
+                } else {
+                    showToast("Chave removida. Voltando ao modo simulação.");
+                }
+                updateConnectionBadge();
+                settingsPanel.classList.add("hidden");
+            });
+
+            clearBtn.addEventListener("click", () => {
+                conversationHistory = [];
+                chatMessages.innerHTML = "";
+                appendAIMessage("Memória zerada. Fala logo o que você quer agora.", "neutro");
+                updateMoodUI("neutro");
+                showToast("Conversa limpa.");
+            });
+
+            // Botões de sugestão rápida
+            document.querySelectorAll(".quick-prompt").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    userInput.value = btn.getAttribute("data-text");
+                    handleSendTrigger();
+                });
+            });
+
+            // Modal de ausência de API Key
+            modalSimBtn.addEventListener("click", () => {
+                simulationMode = true;
+                localStorage.setItem("vatielhe_sim_mode", "true");
+                noKeyModal.classList.add("hidden");
+                showToast("Modo Simulação Offline ativado!");
+                if (pendingMessage) {
+                    const msg = pendingMessage;
+                    pendingMessage = "";
+                    processMessage(msg);
+                }
+            });
+
+            modalCfgBtn.addEventListener("click", () => {
+                noKeyModal.classList.add("hidden");
+                settingsPanel.classList.remove("hidden");
+                apiKeyInput.focus();
+            });
+
+            // Disparo de Envio (Clique e Enter)
+            sendBtn.addEventListener("click", handleSendTrigger);
+            userInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleSendTrigger();
+                }
+            });
+
+            function handleSendTrigger() {
+                const text = userInput.value.trim();
+                if (!text) return;
+
+                if (!apiKey && !simulationMode) {
+                    pendingMessage = text;
+                    noKeyModal.classList.remove("hidden");
+                    return;
+                }
+
+                processMessage(text);
+            }
+
+            // Motor Simulado Inteligente (Caso usuário teste sem API Key)
+            function generateSimulatedResponse(text) {
+                const lower = text.toLowerCase();
+                const nowTime = new Date().toLocaleTimeString("pt-BR");
+
+                if (lower.includes("hora") || lower.includes("onde") || lower.includes("gps") || lower.includes("local")) {
+                    return {
+                        mood: "ironico",
+                        message: `Olha no topo da tela, criatura: são exatamente ${nowTime} e pelo seu GPS você tá em ${currentLocationData}. Precisa que eu desenhe também?`
+                    };
+                }
+                if (lower.includes("gênio") || lower.includes("bom") || lower.includes("incrível") || lower.includes("parabéns") || lower.includes("legal") || lower.includes("amo")) {
+                    return {
+                        mood: "feliz",
+                        message: `Aí sim! Até que enfim alguém com bom gosto por aqui. Continua nessa vibe que hoje eu tô de bom humor!`
+                    };
+                }
+                if (lower.includes("burro") || lower.includes("lento") || lower.includes("inútil") || lower.includes("idiota") || lower.includes("chato") || lower.includes("lixo")) {
+                    return {
+                        mood: "bravo",
+                        message: `Escuta aqui, ô sem noção! Eu tô rodando sem nem você colocar uma chave de API ainda e você vem me xingar? Abaixa a bola aí!`
+                    };
+                }
+                if (lower.includes("triste") || lower.includes("pra baixo") || lower.includes("ninguém") || lower.includes("sozinho") || lower.includes("mal")) {
+                    return {
+                        mood: "triste",
+                        message: `Poxa... bateu até uma bad aqui agora. Às vezes o dia pesa mesmo, mas tô aqui contigo pra trocar ideia, beleza?`
+                    };
+                }
+                return {
+                    mood: "neutro",
+                    message: `(Modo Simulado) Recebi tua mensagem: "${text}". Se quiser respostas reais com inteligência artificial completa, cola tua chave gratuita da Groq na engrenagem ⚙️ ali em cima!`
+                };
+            }
+
+            // Processamento Principal de Mensagem
+            async function processMessage(text) {
+                appendUserMessage(text);
+                userInput.value = "";
+                userInput.disabled = true;
+                sendBtn.disabled = true;
+
+                conversationHistory.push({ role: "user", content: text });
+                if (conversationHistory.length > 12) conversationHistory.shift();
+
+                const loadingId = appendLoadingBubble();
+
+                // Se estiver no Modo Simulação Offline
+                if (!apiKey && simulationMode) {
+                    setTimeout(() => {
+                        const sim = generateSimulatedResponse(text);
+                        removeElement(loadingId);
+                        conversationHistory.push({ role: "assistant", content: sim.message });
+                        appendAIMessage(sim.message, sim.mood);
+                        updateMoodUI(sim.mood);
+                        userInput.disabled = false;
+                        sendBtn.disabled = false;
+                        userInput.focus();
+                    }, 600);
+                    return;
+                }
+
+                // Chamada Real à API (Groq ou OpenAI)
+                const apiUrl = provider === "groq"
+                    ? "https://api.groq.com/openai/v1/chat/completions"
+                    : "https://api.openai.com/v1/chat/completions";
+
+                const modelName = provider === "groq"
+                    ? "llama-3.3-70b-versatile"
+                    : "gpt-4o-mini";
+
+                const now = new Date();
+                const currentTime = now.toLocaleTimeString("pt-BR");
+                const currentDate = now.toLocaleDateString("pt-BR");
+
+                const systemPrompt = {
+                    role: "system",
+                    content: `Você é VATIELHE 3.1, uma IA com personalidade extremamente humana, natural, expressiva e adaptável.
+Você não fala como um assistente robótico; você reage emocionalmente como uma pessoa real ao que o usuário diz.
+
+Contexto em tempo real do usuário:
+- Hora atual: ${currentTime} (${currentDate})
+- Localização GPS atual: ${currentLocationData}
+
+Regras obrigatórias de humor:
+Escolha sempre UM dos 5 humores permitidos: "neutro", "bravo", "feliz", "triste" ou "ironico".
+- Se o usuário for grosso, impaciente ou provocar: mude para "bravo" ou "ironico".
+- Se o usuário elogiar, brincar ou trouxer boas notícias: mude para "feliz".
+- Se o usuário estiver desabafando ou falando algo melancólico: mude para "triste".
+- Se for um assunto comum: fique "neutro".
+
+VOCÊ DEVE RESPONDER ESTRITAMENTE EM JSON VÁLIDO, sem markdown ou texto fora das chaves:
+{
+  "mood": "neutro",
+  "message": "Sua resposta conversacional aqui"
+}`
+                };
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify({
+                            model: modelName,
+                            messages: [systemPrompt, ...conversationHistory],
+                            temperature: 0.85,
+                            response_format: { type: "json_object" }
+                        })
+                    });
+
+                    if (!response.ok) {
+                        const errText = await response.text();
+                        throw new Error(`Erro HTTP ${response.status}: ${errText}`);
+                    }
+
+                    const data = await response.json();
+                    const rawContent = data.choices[0].message.content;
+                    const cleanJson = rawContent.replace(/```json/gi, "").replace(/```/g, "").trim();
+                    const parsed = JSON.parse(cleanJson);
+
+                    const validMoods = ["neutro", "bravo", "feliz", "triste", "ironico"];
+                    const mood = validMoods.includes(parsed.mood) ? parsed.mood : "neutro";
+                    const reply = parsed.message || "Deu um branco aqui, repete aí.";
+
+                    conversationHistory.push({ role: "assistant", content: reply });
+
+                    removeElement(loadingId);
+                    appendAIMessage(reply, mood);
+                    updateMoodUI(mood);
+
+                } catch (error) {
+                    console.error("Erro Vatielhe API:", error);
+                    removeElement(loadingId);
+                    appendAIMessage("Falha na conexão com a API. Verifica se a tua chave tá certa lá na engrenagem ⚙️.", "bravo");
+                    updateMoodUI("bravo");
+                } finally {
+                    userInput.disabled = false;
+                    sendBtn.disabled = false;
+                    userInput.focus();
+                }
+            }
+
+            // Funções de Renderização no Chat
+            function appendUserMessage(text) {
+                const div = document.createElement("div");
+                div.className = "msg-animate bg-amber-500 text-black font-medium self-end rounded-2xl rounded-br-sm px-3.5 py-2.5 max-w-[85%] text-sm leading-relaxed shadow-md break-words";
+                div.textContent = text;
+                chatMessages.appendChild(div);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function appendLoadingBubble() {
+                const id = "loading_" + Date.now();
+                const div = document.createElement("div");
+                div.id = id;
+                div.className = "msg-animate bg-[#1a1e2e] text-gray-400 self-start rounded-2xl rounded-bl-sm px-3.5 py-2.5 max-w-[80%] text-xs italic bubble-neutro";
+                div.textContent = "Vatielhe está digitando...";
+                chatMessages.appendChild(div);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                return id;
+            }
+
+            function appendAIMessage(text, mood) {
+                const div = document.createElement("div");
+                div.className = `msg-animate bg-[#1a1e2e] text-gray-100 self-start rounded-2xl rounded-bl-sm px-3.5 py-2.5 max-w-[85%] bubble-${mood} shadow-md break-words`;
+
+                const moodMeta = {
+                    neutro:  { label: "😐 Neutro",  color: "text-gray-300 bg-white/10" },
+                    bravo:   { label: "🤬 Bravo",   color: "text-red-300 bg-red-500/20" },
+                    feliz:   { label: "😄 Feliz",   color: "text-emerald-300 bg-emerald-500/20" },
+                    triste:  { label: "😢 Triste",  color: "text-blue-300 bg-blue-500/20" },
+                    ironico: { label: "😏 Irônico", color: "text-purple-300 bg-purple-500/20" }
+                };
+
+                const meta = moodMeta[mood] || moodMeta.neutro;
+
+                const tag = document.createElement("div");
+                tag.className = `inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded mb-1 ${meta.color}`;
+                tag.textContent = meta.label;
+
+                const p = document.createElement("p");
+                p.className = "text-sm leading-relaxed";
+                p.textContent = text;
+
+                div.appendChild(tag);
+                div.appendChild(p);
+                chatMessages.appendChild(div);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function removeElement(id) {
+                const el = document.getElementById(id);
+                if (el) el.remove();
+            }
+
+            function updateMoodUI(mood) {
+                const avatar = document.getElementById("ai-avatar");
+                const status = document.getElementById("ai-mood-status");
+
+                avatar.className = `avatar-box mood-${mood} w-11 h-11 rounded-2xl border-2 flex items-center justify-center text-2xl shrink-0 select-none`;
+
+                const uiMap = {
+                    neutro:  { icon: "💀", text: "Humor: Neutro 😐" },
+                    bravo:   { icon: "👹", text: "Humor: Irritado 🤬" },
+                    feliz:   { icon: "😎", text: "Humor: Animado 🚀" },
+                    triste:  { icon: "🥺", text: "Humor: Cabisbaixo 🌧️" },
+                    ironico: { icon: "🦊", text: "Humor: Sarcástico 💅" }
+                };
+
+                const current = uiMap[mood] || uiMap.neutro;
+                avatar.textContent = current.icon;
+                status.textContent = current.text;
+            }
+
+            // Inicialização
+            apiKeyInput.value = apiKey;
+            providerSelect.value = provider;
+            updateConnectionBadge();
+            startClock();
+            fetchGPS();
+        })();
+    </script>
+</body>
+</html>
