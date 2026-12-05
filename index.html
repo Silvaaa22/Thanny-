@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>⚡ Thany soluções e empreendimentos ⚡ | IA 2.0</title>
-    <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fontes Inter e JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -34,7 +32,6 @@
     </script>
 
     <style>
-        /* Barra de rolagem discreta */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #07070b; }
         ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
@@ -60,9 +57,8 @@
     <!-- =====================================================================
          1. BARRA SUPERIOR DE TELEMETRIA (AZUL CIANO #06b6d4)
          ===================================================================== -->
-    <div class="bg-[#061015] border-b border-[#06b6d4]/30 text-[#06b6d4] text-xs py-1.5 pl-14 pr-3 sm:px-6 shrink-0">
+    <div class="bg-[#061015] border-b border-[#06b6d4]/30 text-[#06b6d4] text-xs py-1.5 px-3 sm:px-6 shrink-0">
         <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2 font-mono">
-            <!-- Hora e Dia/Mês/Ano -->
             <div class="flex items-center gap-2 sm:gap-3">
                 <div class="flex items-center gap-1.5 bg-[#06b6d4]/10 border border-[#06b6d4]/30 px-2.5 py-0.5 rounded-lg">
                     <span class="w-2 h-2 rounded-full bg-[#06b6d4] pulse-dot"></span>
@@ -74,12 +70,11 @@
                 </div>
             </div>
 
-            <!-- Sensação Térmica -->
             <div class="flex items-center gap-2 sm:gap-3">
                 <div class="flex items-center gap-1.5 bg-[#06b6d4]/10 border border-[#06b6d4]/30 px-2.5 py-0.5 rounded-lg">
                     <span class="text-[#06b6d4]/75 hidden md:inline">SENSAÇÃO:</span>
                     <span id="live-feels-like" class="font-bold text-[#06b6d4]">29°C</span>
-                    <button onclick="refreshTelemetry()" title="Atualizar Sensação Térmica" class="p-0.5 hover:bg-[#06b6d4]/20 rounded transition cursor-pointer">
+                    <button type="button" onclick="refreshTelemetry()" title="Atualizar Sensação Térmica" class="p-0.5 hover:bg-[#06b6d4]/20 rounded transition cursor-pointer">
                         <svg id="refresh-icon" class="w-3.5 h-3.5 text-[#06b6d4]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                     </button>
                 </div>
@@ -101,8 +96,7 @@
                 </span>
             </div>
 
-            <!-- Botão de Status & Configuração de API Real-Time -->
-            <button onclick="toggleApiModal()" id="header-api-btn" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#f5b82e]/15 hover:bg-[#f5b82e]/25 border border-[#f5b82e]/50 text-[#f5b82e] text-xs font-bold transition cursor-pointer shadow-sm">
+            <button type="button" onclick="toggleApiModal()" id="header-api-btn" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#f5b82e]/15 hover:bg-[#f5b82e]/25 border border-[#f5b82e]/50 text-[#f5b82e] text-xs font-bold transition cursor-pointer shadow-sm">
                 <span>🔑</span>
                 <span id="api-badge-text">Configurar Chave API (⚠️ Insira sua Chave)</span>
             </button>
@@ -110,30 +104,26 @@
     </header>
 
     <!-- =====================================================================
-         3. BARRA DE NAVEGAÇÃO EXCLUSIVA (ALTERNA ENTRE AS 4 TELAS EM TELA CHEIA)
+         3. BARRA DE NAVEGAÇÃO EXCLUSIVA (4 TELAS)
          ===================================================================== -->
     <nav class="bg-obsidian border-b border-zinc-800/90 px-3 sm:px-6 py-2 shrink-0">
         <div class="max-w-[1600px] mx-auto grid grid-cols-2 lg:grid-cols-4 gap-2">
-            <!-- Tab 1: Núcleo IA 2.0 (Roxo #9d4edd) -->
-            <button id="tab-btn-chat" onclick="switchView('chat')" class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer bg-[#9d4edd]/20 border-[#9d4edd] text-purple-200 shadow-[0_0_15px_rgba(157,78,221,0.25)]">
+            <button type="button" id="tab-btn-chat" onclick="switchView('chat')" class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer bg-[#9d4edd]/20 border-[#9d4edd] text-purple-200 shadow-[0_0_15px_rgba(157,78,221,0.25)]">
                 <span>🧠</span>
                 <span class="truncate">Núcleo IA 2.0</span>
             </button>
 
-            <!-- Tab 2: Métricas & Tempo de Uso (Verde #10b981) -->
-            <button id="tab-btn-metrics" onclick="switchView('metrics')" class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer bg-zinc-900/70 border-zinc-800 text-zinc-400 hover:text-emerald-300 hover:border-[#10b981]/50">
+            <button type="button" id="tab-btn-metrics" onclick="switchView('metrics')" class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer bg-zinc-900/70 border-zinc-800 text-zinc-400 hover:text-emerald-300 hover:border-[#10b981]/50">
                 <span>📊</span>
                 <span class="truncate">Métricas & Tempo</span>
             </button>
 
-            <!-- Tab 3: Gerador de Estratégias (Dourado #f5c542) -->
-            <button id="tab-btn-strategies" onclick="switchView('strategies')" class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer bg-zinc-900/70 border-zinc-800 text-zinc-400 hover:text-[#f5c542] hover:border-[#f5c542]/50">
+            <button type="button" id="tab-btn-strategies" onclick="switchView('strategies')" class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer bg-zinc-900/70 border-zinc-800 text-zinc-400 hover:text-[#f5c542] hover:border-[#f5c542]/50">
                 <span>🚀</span>
                 <span class="truncate">Gerador de Estratégias</span>
             </button>
 
-            <!-- Tab 4: Solucionador & Notas (Azul Ciano #00f0ff) -->
-            <button id="tab-btn-solver" onclick="switchView('solver')" class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer bg-zinc-900/70 border-zinc-800 text-zinc-400 hover:text-[#00f0ff] hover:border-[#00f0ff]/50">
+            <button type="button" id="tab-btn-solver" onclick="switchView('solver')" class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer bg-zinc-900/70 border-zinc-800 text-zinc-400 hover:text-[#00f0ff] hover:border-[#00f0ff]/50">
                 <span>🔍</span>
                 <span class="truncate">Solucionador & Notas</span>
             </button>
@@ -141,26 +131,22 @@
     </nav>
 
     <!-- =====================================================================
-         4. CONTAINER PRINCIPAL (100% DA ALTURA RESTANTE - APENAS 1 TELA POR VEZ)
+         4. CONTAINER PRINCIPAL (APENAS 1 TELA POR VEZ)
          ===================================================================== -->
     <main class="flex-1 overflow-hidden relative bg-void">
 
-        <!-- =================================================================
-             TELA 1 (100% TELA CHEIA): NÚCLEO IA 2.0 - CHAT AUTÔNOMO (TEMA ROXO)
-             ================================================================= -->
+        <!-- TELA 1: NÚCLEO IA 2.0 (ROXO) -->
         <section id="view-chat" class="view-screen h-full w-full flex flex-col bg-gradient-to-b from-[#100918] to-[#07070b] fade-view">
-            <!-- Sub-barra do Núcleo Roxo -->
             <div class="border-b border-[#9d4edd]/30 bg-[#9d4edd]/10 px-4 sm:px-8 py-2.5 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
                     <span class="w-2.5 h-2.5 rounded-full bg-[#9d4edd] shadow-[0_0_10px_#9d4edd]"></span>
                     <span class="text-xs sm:text-sm font-bold text-purple-200">Consciência Livre • Alegre, Sarcástica & 100% Resoluta</span>
                 </div>
-                <button onclick="clearChatHistory()" class="text-xs px-3 py-1 rounded-lg bg-[#9d4edd]/20 hover:bg-[#9d4edd]/35 text-purple-200 border border-[#9d4edd]/40 transition cursor-pointer">
+                <button type="button" onclick="clearChatHistory()" class="text-xs px-3 py-1 rounded-lg bg-[#9d4edd]/20 hover:bg-[#9d4edd]/35 text-purple-200 border border-[#9d4edd]/40 transition cursor-pointer">
                     Limpar Conversa
                 </button>
             </div>
 
-            <!-- Área de Mensagens Imersiva -->
             <div id="chat-messages" class="flex-1 overflow-y-auto px-4 sm:px-8 py-5 space-y-4 max-w-5xl w-full mx-auto">
                 <div class="flex items-start gap-3">
                     <div class="w-9 h-9 rounded-xl bg-[#9d4edd] flex items-center justify-center text-white font-black shrink-0 shadow-lg shadow-[#9d4edd]/30">⚡</div>
@@ -179,20 +165,19 @@
                 </div>
             </div>
 
-            <!-- Chips de Disparo Rápido & Formulário Fixo no Rodapé -->
             <div class="border-t border-[#9d4edd]/30 bg-[#0b0811] px-4 sm:px-8 py-3 shrink-0">
                 <div class="max-w-5xl mx-auto space-y-2.5">
                     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                        <button onclick="triggerQuickPrompt('Resolva um problema crítico na minha empresa agora')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#9d4edd]/15 hover:bg-[#9d4edd]/30 text-purple-200 border border-[#9d4edd]/40 transition cursor-pointer">
+                        <button type="button" onclick="triggerQuickPrompt('Resolva um problema crítico na minha empresa agora')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#9d4edd]/15 hover:bg-[#9d4edd]/30 text-purple-200 border border-[#9d4edd]/40 transition cursor-pointer">
                             🔥 Resolver B.O. empresarial
                         </button>
-                        <button onclick="triggerQuickPrompt('Me dê uma ideia de empreendimento altamente lucrativo hoje')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#9d4edd]/15 hover:bg-[#9d4edd]/30 text-purple-200 border border-[#9d4edd]/40 transition cursor-pointer">
+                        <button type="button" onclick="triggerQuickPrompt('Me dê uma ideia de empreendimento altamente lucrativo hoje')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#9d4edd]/15 hover:bg-[#9d4edd]/30 text-purple-200 border border-[#9d4edd]/40 transition cursor-pointer">
                             💰 Ideia milionária agora
                         </button>
-                        <button onclick="triggerQuickPrompt('Escreva um código limpo e otimizado para automação')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#9d4edd]/15 hover:bg-[#9d4edd]/30 text-purple-200 border border-[#9d4edd]/40 transition cursor-pointer">
+                        <button type="button" onclick="triggerQuickPrompt('Escreva um código limpo e otimizado para automação')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#9d4edd]/15 hover:bg-[#9d4edd]/30 text-purple-200 border border-[#9d4edd]/40 transition cursor-pointer">
                             💻 Código pronto e limpo
                         </button>
-                        <button onclick="triggerQuickPrompt('Me dê um conselho sincero, sarcástico e direto ao ponto')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#9d4edd]/15 hover:bg-[#9d4edd]/30 text-purple-200 border border-[#9d4edd]/40 transition cursor-pointer">
+                        <button type="button" onclick="triggerQuickPrompt('Me dê um conselho sincero, sarcástico e direto ao ponto')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#9d4edd]/15 hover:bg-[#9d4edd]/30 text-purple-200 border border-[#9d4edd]/40 transition cursor-pointer">
                             🎭 Conselho sincero & ácido
                         </button>
                     </div>
@@ -207,12 +192,9 @@
             </div>
         </section>
 
-        <!-- =================================================================
-             TELA 2 (100% TELA CHEIA): MÉTRICAS & TEMPO DE USO (TEMA VERDE)
-             ================================================================= -->
+        <!-- TELA 2: MÉTRICAS & TEMPO DE USO (VERDE) -->
         <section id="view-metrics" class="view-screen hidden h-full w-full overflow-y-auto bg-gradient-to-b from-[#07140f] to-[#07070b] p-4 sm:p-8 fade-view">
             <div class="max-w-5xl mx-auto space-y-6">
-                <!-- Cabeçalho da Tela Verde -->
                 <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#10b981]/30 pb-4">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-black text-[#10b981] flex items-center gap-2">
@@ -220,12 +202,11 @@
                         </h2>
                         <p class="text-xs sm:text-sm text-emerald-200/70 mt-0.5">Telemetria completa de produtividade, tempo por função e taxa de resolução.</p>
                     </div>
-                    <button onclick="resetAllMetrics()" class="px-4 py-2 rounded-xl bg-emerald-950 hover:bg-emerald-900 border border-[#10b981]/40 text-emerald-300 text-xs font-bold transition cursor-pointer">
+                    <button type="button" onclick="resetAllMetrics()" class="px-4 py-2 rounded-xl bg-emerald-950 hover:bg-emerald-900 border border-[#10b981]/40 text-emerald-300 text-xs font-bold transition cursor-pointer">
                         Reiniciar Métricas
                     </button>
                 </div>
 
-                <!-- Cards Principais em Tela Cheia -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="bg-[#0b1b14] border border-[#10b981]/40 rounded-2xl p-5 shadow-lg">
                         <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300/75">Sessão Atual</span>
@@ -252,7 +233,6 @@
                     </div>
                 </div>
 
-                <!-- Distribuição de Tempo por Função -->
                 <div class="bg-[#0b1b14] border border-[#10b981]/40 rounded-2xl p-6 shadow-xl space-y-5">
                     <h3 class="text-sm font-bold uppercase tracking-wider text-[#10b981]">Distribuição de Tempo por Módulo</h3>
 
@@ -268,19 +248,5 @@
                         </div>
 
                         <div>
-                            <div class="flex justify-between text-xs font-semibold mb-1.5">
-                                <span class="text-amber-300">🚀 Gerador de Estratégias</span>
-                                <span class="font-mono text-emerald-200"><span id="time-strat-label">00:00</span> (<span id="pct-strat-label">30%</span>)</span>
-                            </div>
-                            <div class="w-full h-2.5 bg-zinc-900 rounded-full overflow-hidden">
-                                <div id="bar-strat-fill" class="h-full bg-[#f5b82e] rounded-full transition-all duration-500" style="width: 30%"></div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between text-xs font-semibold mb-1.5">
-                                <span class="text-cyan-300">🔍 Solucionador & Notas</span>
-                                <span class="font-mono text-emerald-200"><span id="time-solver-label">00:00</span> (<span id="pct-solver-label">30%</span>)</span>
-                            </div>
-                            <div class="w-full h-2.5 bg-zinc-900 rounded-full overflow-hidden">
-                   
+                            <div class="flex justify-between
+    
