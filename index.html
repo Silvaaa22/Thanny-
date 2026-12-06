@@ -1,560 +1,366 @@
+```html
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thanny Core</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #09090b;
-      color: #f4f4f5;
-      font-family: system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      background: #111115;
-      border-bottom: 1px solid #27272a;
-      padding: 10px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 12px;
-      font-family: monospace;
-    }
-    .status-dot {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: #34d399; display: inline-block; margin-right: 6px;
-    }
-    .badge-warn { background: #27272a; color: #fcd34d; padding: 3px 8px; border-radius: 6px; }
-    .badge-ok { background: rgba(16,185,129,0.2); color: #6ee7b7; padding: 3px 8px; border-radius: 6px; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanny — Inteligência & Soluções (Thanny Core)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        void: '#050508',
+                        obsidian: '#0b0c10',
+                        slatecore: '#12141c',
+                        goldbrand: '#f59e0b',
+                        purplebrand: '#8b5cf6',
+                        cyanbrand: '#06b6d4',
+                        greenbrand: '#10b981',
+                    },
+                    boxShadow: {
+                        'gold': '0 0 20px rgba(245, 158, 11, 0.25)',
+                        'purple': '0 0 20px rgba(139, 92, 246, 0.25)',
+                        'cyan': '0 0 20px rgba(6, 182, 212, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
 
-    .container { max-width: 760px; width: 100%; margin: 0 auto; padding: 16px; }
-    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-    h1 { font-size: 22px; font-weight: 800; }
-    .pill {
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4);
-    }
+    <style>
+        body {
+            background-color: #050508;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.07) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.06) 0%, transparent 40%);
+            min-height: 100vh;
+        }
 
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: none;
-      border-radius: 10px;
-      transition: opacity 0.15s, background 0.15s;
-    }
-    button:active { transform: scale(0.98); }
+        .gold-glow {
+            text-shadow: 0 0 18px rgba(245, 158, 11, 0.55), 0 0 36px rgba(245, 158, 11, 0.25);
+        }
 
-    .tab-btn {
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      background: #18181b;
-      color: #d4d4d8;
-      border: 1px solid #27272a;
-    }
-    .tab-btn.active {
-      background: #9333ea;
-      color: #ffffff;
-      border-color: #a855f7;
-    }
-    .btn-danger-outline {
-      padding: 9px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #18181b;
-      color: #fda4af;
-      border: 1px solid rgba(244,63,94,0.35);
-      margin-left: auto;
-    }
+        .glass-panel {
+            background: rgba(11, 12, 16, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
 
-    .panel { display: none; }
-    .panel.active { display: block; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050508;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e2230;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f59e0b;
+        }
 
-    .card {
-      background: #111115;
-      border: 1px solid #27272a;
-      border-radius: 14px;
-      padding: 14px;
-    }
+        /* Markdown-like rich formatting inside messages */
+        .thanny-prose strong {
+            color: #fbbf24;
+            font-weight: 600;
+        }
+        .thanny-prose code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(6, 182, 212, 0.12);
+            color: #22d3ee;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.375rem;
+            font-size: 0.85em;
+            border: 1px solid rgba(6, 182, 212, 0.25);
+        }
+        .thanny-prose pre {
+            font-family: 'JetBrains Mono', monospace;
+            background: #050508;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 0.75rem;
+            padding: 0.85rem;
+            margin: 0.65rem 0;
+            overflow-x: auto;
+            font-size: 0.82rem;
+            color: #e2e8f0;
+        }
+        .thanny-prose ul {
+            list-style-type: disc;
+            padding-left: 1.25rem;
+            margin: 0.4rem 0;
+        }
+        .thanny-prose ol {
+            list-style-type: decimal;
+            padding-left: 1.25rem;
+            margin: 0.4rem 0;
+        }
 
-    #chatBox {
-      min-height: 240px;
-      max-height: 380px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .msg-ai {
-      background: #18181f;
-      border: 1px solid rgba(168,85,247,0.35);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .msg-user {
-      background: #0e2933;
-      border: 1px solid rgba(34,211,238,0.35);
-      border-radius: 12px;
-      padding: 12px;
-      margin-left: 24px;
-    }
-    .msg-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .small-btn {
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      background: #27272a;
-      color: #22d3ee;
-      border-radius: 7px;
-    }
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.65; }
+        }
+        .animate-pulse-dot {
+            animation: pulse-dot 2s infinite ease-in-out;
+        }
 
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
-    .btn-dark {
-      padding: 9px 12px; font-size: 12px; font-weight: 700;
-      background: #18181b; color: #e4e4e7; border: 1px solid #3f3f46;
-    }
-    .btn-call {
-      padding: 9px 14px; font-size: 12px; font-weight: 800;
-      background: #10b981; color: #09090b;
-    }
-    .btn-primary {
-      padding: 11px 16px; font-size: 13px; font-weight: 800;
-      background: #a855f7; color: #fff;
-    }
-    .btn-cyan {
-      padding: 11px 16px; font-size: 13px; font-weight: 800;
-      background: #22d3ee; color: #09090b;
-    }
-
-    select, input, textarea {
-      background: #18181b;
-      color: #ffffff;
-      border: 1px solid #3f3f46;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 14px;
-    }
-    select { padding: 7px 10px; font-size: 12px; }
-    input[type="text"], input[type="password"] { padding: 11px 12px; width: 100%; }
-    textarea { padding: 12px; width: 100%; min-height: 170px; resize: vertical; }
-
-    .chat-form { display: flex; gap: 8px; }
-    .chat-form input { flex: 1; min-width: 0; }
-
-    .status-text { font-size: 12px; color: #a1a1aa; min-height: 18px; margin-bottom: 8px; }
-    .ok-text { font-size: 12px; color: #34d399; min-height: 18px; margin-top: 8px; }
-
-    /* MODAL */
-    #callModal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.82);
-      z-index: 999;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    #callModal.open { display: flex; }
-    .modal-box {
-      background: #111115;
-      border: 1px solid rgba(168,85,247,0.5);
-      border-radius: 16px;
-      padding: 16px;
-      max-width: 420px;
-      width: 100%;
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .transcript-box {
-      background: #18181b; border: 1px solid #27272a; border-radius: 10px;
-      padding: 10px; font-size: 12px; margin-bottom: 12px;
-    }
-    .modal-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; }
-    .btn-hangup { padding: 9px 12px; font-size: 12px; font-weight: 800; background: #e11d48; color: #fff; }
-  </style>
+        @keyframes wave {
+            0%, 100% { height: 6px; }
+            50% { height: 18px; }
+        }
+        .audio-bar {
+            animation: wave 0.9s infinite ease-in-out;
+        }
+        .audio-bar:nth-child(2) { animation-delay: 0.15s; }
+        .audio-bar:nth-child(3) { animation-delay: 0.3s; }
+        .audio-bar:nth-child(4) { animation-delay: 0.45s; }
+        .audio-bar:nth-child(5) { animation-delay: 0.2s; }
+    </style>
 </head>
-<body>
+<body class="flex flex-col min-h-screen selection:bg-goldbrand/30 selection:text-goldbrand">
 
-  <header>
-    <div><span class="status-dot"></span><strong>SISTEMA OPERACIONAL: ONLINE</strong></div>
-    <div style="display:flex; gap:12px; align-items:center;">
-      <span id="liveClock">--:--:--</span>
-      <span id="apiStatusBadge" class="badge-warn">Sem API Key</span>
-    </div>
-  </header>
-
-  <div class="container">
-    <div class="top-row">
-      <div>
-        <h1>⚡ Thanny Core</h1>
-        <div style="font-size:12px; color:#a1a1aa;">Standalone HTML/JS (Sem CDN bloqueando)</div>
-      </div>
-      <span class="pill">HUMANA &amp; RESOLUTIVA</span>
-    </div>
-
-    <div class="tabs">
-      <button type="button" id="btnTabChat" class="tab-btn active" onclick="abrirAba('chat')">💬 Chat</button>
-      <button type="button" id="btnTabEstrategias" class="tab-btn" onclick="abrirAba('estrategias')">📈 Estratégias</button>
-      <button type="button" id="btnTabNotas" class="tab-btn" onclick="abrirAba('notas')">📝 Notas</button>
-      <button type="button" id="btnTabApikey" class="tab-btn" onclick="abrirAba('apikey')">🔑 API Key</button>
-      <button type="button" class="btn-danger-outline" onclick="limparTudo()">🧹 Limpar</button>
-    </div>
-
-    <!-- CHAT -->
-    <div id="aba-chat" class="panel active">
-      <div class="card">
-        <div id="chatBox">
-          <div class="msg-ai">
-            <div class="msg-head">
-              <span style="color:#d8b4fe;">THANNY • Pronta para resolver</span>
-              <button type="button" class="small-btn" onclick="falarTexto('Oi! Estou por aqui. Sem robótica e sem enrolação, pode mandar.')">🔊 Ouvir</button>
+    <!-- Barra Superior de Telemetria Privada -->
+    <header class="w-full bg-obsidian/95 border-b border-white/10 px-4 py-2 text-xs font-mono sticky top-0 z-40 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Status Operacional -->
+            <div class="flex items-center gap-2.5">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-greenbrand opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-greenbrand"></span>
+                </span>
+                <span class="text-greenbrand font-semibold tracking-wider">SISTEMA OPERACIONAL: ONLINE</span>
+                <span class="hidden sm:inline text-slate-600">|</span>
+                <span class="hidden sm:inline text-slate-400">CORE v3.1-CEO</span>
             </div>
-            <div style="font-size:14px; line-height:1.45;">
-              Oi! Estou por aqui. Sem robótica e sem enrolação — pode mandar sua dúvida, ideia ou B.O. que a gente resolve agora. O que manda?
+
+            <!-- Relógio Real-Time & Clima Juiz de Fora -->
+            <div class="flex items-center gap-3 sm:gap-5 text-slate-300">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-cyanbrand">🕒</span>
+                    <span id="telemetry-clock" class="tracking-tight">Carregando relógio...</span>
+                </div>
+                <span class="text-slate-700">|</span>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-goldbrand">🌡️</span>
+                    <span>Juiz de Fora: <strong class="text-white font-semibold">24°C</strong> <span class="text-greenbrand">(Estável)</span></span>
+                </div>
             </div>
-          </div>
         </div>
+    </header>
 
-        <div class="actions">
-          <button type="button" id="btnGravar" class="btn-dark" onclick="toggleGravar()">🎙️ Gravar Áudio</button>
-          <button type="button" class="btn-call" onclick="abrirChamada()">📞 Ligar para Thanny</button>
-          <button type="button" class="btn-dark" onclick="testarSom()">🔊 Testar Som</button>
-          <label style="font-size:12px; color:#a1a1aa; margin-left:auto;">
-            Voz:
-            <select id="voiceSelect">
-              <option value="pt-BR">PT-BR</option>
-              <option value="en-US">EN-US</option>
-            </select>
-          </label>
+    <!-- Toast / Notification Banner (Substitui alert/confirm) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Modal de Confirmação Customizado para Limpar Cache -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-void/80 backdrop-blur-sm p-4">
+        <div class="glass-panel border border-goldbrand/40 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-goldbrand/15 border border-goldbrand/30 flex items-center justify-center text-xl">🧹</div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Limpar Cache & Memória?</h3>
+                    <p class="text-xs text-slate-400 font-mono">THANNY CORE // PROTOCOLO DE RESET</p>
+                </div>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+                Isso apagará o histórico de conversas, rascunhos de estratégias, notas salvas e redefinirá a interface para o estado inicial. Deseja prosseguir?
+            </p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button id="cancel-clear-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 bg-white/5 hover:bg-white/10 border border-white/10 transition">
+                    Cancelar
+                </button>
+                <button id="confirm-clear-btn" class="px-4 py-2 rounded-xl text-xs font-bold text-void bg-goldbrand hover:bg-amber-400 shadow-gold transition">
+                    Confirmar Reset ⚡
+                </button>
+            </div>
         </div>
-
-        <div id="audioStatus" class="status-text"></div>
-
-        <form class="chat-form" onsubmit="enviarMensagem(event)">
-          <input id="chatInput" type="text" placeholder="Converse com a Thanny..." />
-          <button type="submit" id="sendBtn" class="btn-primary">Enviar ⚡</button>
-        </form>
-      </div>
     </div>
 
-    <!-- ESTRATEGIAS -->
-    <div id="aba-estrategias" class="panel">
-      <div class="card">
-        <h2 style="font-size:16px; margin-bottom:8px;">📈 Estratégias &amp; Execução</h2>
-        <p style="font-size:13px; color:#d4d4d8; line-height:1.5; margin-bottom:8px;">
-          1. Salve sua chave Gemini na aba <strong>API Key</strong>.<br>
-          2. Teste <strong>Testar Som</strong> e envie uma mensagem no <strong>Chat</strong>.<br>
-          3. Anote ideias rápidas na aba <strong>Notas</strong>.
-        </p>
-      </div>
-    </div>
+    <!-- Container Principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-5">
+        
+        <!-- Cabeçalho Principal & Navegação -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-6 border border-white/10 shadow-xl">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- Identidade Visual -->
+                <div class="flex items-center gap-4">
+                    <div class="relative shrink-0">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-goldbrand via-amber-600 to-purplebrand p-[2px] shadow-gold">
+                            <div class="w-full h-full bg-obsidian rounded-2xl flex items-center justify-center text-2xl sm:text-3xl font-extrabold text-goldbrand">
+                                T
+                            </div>
+                        </div>
+                        <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-greenbrand border-2 border-obsidian" title="CEO Online"></span>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white gold-glow">
+                                ⚡ Thanny Core ⚡
+                            </h1>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purplebrand/20 text-purple-300 border border-purplebrand/40 tracking-wide">
+                                Humana & Resolutiva
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                            Inteligência Executiva & Soluções Cirúrgicas • Sem enrolação robótica.
+                        </p>
+                    </div>
+                </div>
 
-    <!-- NOTAS -->
-    <div id="aba-notas" class="panel">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h2 style="font-size:16px;">📝 Notas</h2>
-          <button type="button" class="btn-primary" style="padding:7px 12px; font-size:12px;" onclick="salvarNotas()">Salvar Notas 💾</button>
-        </div>
-        <textarea id="notesArea" placeholder="Escreva suas notas aqui..."></textarea>
-        <div id="notesMsg" class="ok-text"></div>
-      </div>
-    </div>
+                <!-- Navegação por Abas -->
+                <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2" aria-label="Navegação Principal">
+                    <button data-tab="chat" class="tab-btn active flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-goldbrand text-void shadow-gold">
+                        <span>💬</span><span>Chat</span>
+                    </button>
+                    <button data-tab="estrategias" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10">
+                        <span>📈</span><span>Estratégias</span>
+                    </button>
+                    <button data-tab="notas" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10">
+                        <span>📝</span><span>Notas</span>
+                    </button>
+                    <button data-tab="apikey" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10">
+                        <span>🔑</span><span>API Key</span>
+                    </button>
+                    <button id="btn-limpar-cache" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/30 ml-auto sm:ml-1">
+                        <span>🧹</span><span>Limpar Cache</span>
+                    </button>
+                </nav>
+            </div>
+        </section>
 
-    <!-- API KEY -->
-    <div id="aba-apikey" class="panel">
-      <div class="card">
-        <h2 style="font-size:16px; margin-bottom:8px;">🔑 Gemini API Key</h2>
-        <p style="font-size:12px; color:#a1a1aa; margin-bottom:10px;">Fica salva apenas no navegador deste aparelho (localStorage).</p>
-        <input id="apiKeyInput" type="password" placeholder="Cole sua chave AIzaSy..." style="margin-bottom:10px;" />
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-cyan" onclick="salvarApiKey()">Salvar Chave API 💾</button>
-          <button type="button" class="btn-dark" onclick="removerApiKey()">Remover</button>
-        </div>
-        <div id="apiMsg" class="ok-text"></div>
-      </div>
-    </div>
-  </div>
+        <!-- ==================== ABA 1: CHAT ==================== -->
+        <section id="tab-chat" class="tab-content flex-1 flex flex-col glass-panel rounded-2xl border border-white/10 overflow-hidden shadow-2xl min-h-[540px]">
+            <!-- Barra de Ferramentas Rápidas do Chat -->
+            <div class="px-4 py-3 bg-slatecore/80 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs text-slate-400 font-mono">
+                    <span class="text-goldbrand">●</span>
+                    <span>CANAL DIRETO // THANNY AI</span>
+                    <span id="api-mode-badge" class="px-2 py-0.5 rounded bg-cyanbrand/15 text-cyanbrand border border-cyanbrand/30 text-[10px]">
+                        MOTOR NEURAL ATIVO
+                    </span>
+                </div>
 
-  <!-- MODAL CHAMADA -->
-  <div id="callModal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <div>
-          <div style="font-size:11px; color:#34d399; font-family:monospace;">● EM CHAMADA</div>
-          <strong style="font-size:16px;">Thanny Core Voice</strong>
-        </div>
-        <span id="callTimer" style="font-family:monospace; font-size:14px;">00:00</span>
-      </div>
+                <div class="flex items-center gap-2">
+                    <!-- Botão Áudio Neural -->
+                    <button id="btn-audio-neural" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-purplebrand/15 hover:bg-purplebrand/25 text-purple-300 border border-purplebrand/40 transition shadow-sm">
+                        <span>🎙️</span>
+                        <span>Áudio Neural</span>
+                    </button>
 
-      <div class="transcript-box">
-        <div style="color:#a1a1aa; font-size:11px;">VOCÊ:</div>
-        <div id="callUserText" style="margin-bottom:8px;">Aguardando...</div>
-        <div style="color:#34d399; font-size:11px;">THANNY:</div>
-        <div id="callAiText">Alô! Pode falar, estou ouvindo.</div>
-      </div>
+                    <!-- Botão Enviar Imagem -->
+                    <label for="image-upload-input" class="cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyanbrand/15 hover:bg-cyanbrand/25 text-cyan-300 border border-cyanbrand/40 transition shadow-sm">
+                        <span>📷</span>
+                        <span>Enviar Imagem</span>
+                    </label>
+                    <input id="image-upload-input" type="file" accept="image/*" class="hidden">
+                </div>
+            </div>
 
-      <form class="chat-form" onsubmit="enviarNaChamada(event)">
-        <input id="callInput" type="text" placeholder="Digite aqui na chamada..." />
-        <button type="submit" class="btn-cyan" style="padding:9px 12px; font-size:12px;">Falar</button>
-      </form>
+            <!-- Indicador de Áudio Neural Reproduzindo -->
+            <div id="neural-audio-banner" class="hidden px-4 py-2.5 bg-purplebrand/15 border-b border-purplebrand/30 items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="flex items-end gap-1 h-5">
+                        <span class="w-1 bg-purplebrand rounded-full audio-bar"></span>
+                        <span class="w-1 bg-goldbrand rounded-full audio-bar"></span>
+                        <span class="w-1 bg-cyanbrand rounded-full audio-bar"></span>
+                        <span class="w-1 bg-purplebrand rounded-full audio-bar"></span>
+                        <span class="w-1 bg-goldbrand rounded-full audio-bar"></span>
+                    </div>
+                    <span class="text-xs font-medium text-purple-200">🎙️ Transmissão Vocal Neural da Thanny em andamento...</span>
+                </div>
+                <button id="stop-audio-btn" class="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold">
+                    Parar Áudio
+                </button>
+            </div>
 
-      <div class="modal-foot">
-        <button type="button" class="btn-dark" onclick="falarTexto(ultimaFala)">🔁 Repetir</button>
-        <button type="button" class="btn-hangup" onclick="fecharChamada()">📵 Encerrar</button>
-      </div>
-    </div>
-  </div>
+            <!-- Área de Mensagens -->
+            <div id="chat-messages" class="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 max-h-[55vh] sm:max-h-[58vh]">
+                <!-- Mensagens injetadas via JS -->
+            </div>
 
-  <script>
-    const KEY_API = 'thanny_api_key_v1';
-    const KEY_NOTES = 'thanny_notes_v1';
-    let ultimaFala = 'Oi! Estou por aqui.';
-    let audioCtx = null;
-    let rec = null;
-    let gravando = false;
-    let timerId = null;
-    let segundos = 0;
+            <!-- Preview de Imagem Anexada antes do Envio -->
+            <div id="image-preview-bar" class="hidden px-4 py-2.5 bg-slatecore border-t border-white/10 items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <img id="image-preview-thumb" src="" alt="Preview" class="w-12 h-12 object-cover rounded-xl border border-cyanbrand/50">
+                    <div>
+                        <p id="image-preview-name" class="text-xs font-semibold text-white truncate max-w-[200px] sm:max-w-xs">imagem.png</p>
+                        <p class="text-[11px] text-cyanbrand font-mono">Pronta para análise visual multimodal</p>
+                    </div>
+                </div>
+                <button id="remove-image-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 text-xs font-semibold border border-red-500/30">
+                    Remover ✕
+                </button>
+            </div>
 
-    function atualizarRelogio() {
-      try {
-        document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('pt-BR');
-      } catch (_) {}
-    }
+            <!-- Formulário de Envio -->
+            <form id="chat-form" class="p-3 sm:p-4 bg-obsidian border-t border-white/10 flex items-center gap-2.5">
+                <input 
+                    id="chat-input" 
+                    type="text" 
+                    autocomplete="off"
+                    placeholder="Mande sua dúvida, código, imagem ou B.O. empresarial..." 
+                    class="flex-1 bg-slatecore text-white placeholder-slate-500 text-sm rounded-xl px-4 py-3 border border-white/10 focus:outline-none focus:border-goldbrand/70 focus:ring-1 focus:ring-goldbrand/50 transition"
+                >
+                <button 
+                    type="submit" 
+                    id="chat-submit-btn"
+                    class="px-5 py-3 rounded-xl bg-gradient-to-r from-goldbrand to-amber-500 hover:from-amber-400 hover:to-goldbrand text-void font-bold text-sm shadow-gold transition flex items-center gap-1.5 shrink-0"
+                >
+                    <span>Enviar</span>
+                    <span>⚡</span>
+                </button>
+            </form>
+        </section>
 
-    function atualizarBadgeApi() {
-      try {
-        const k = (localStorage.getItem(KEY_API) || '').trim();
-        const badge = document.getElementById('apiStatusBadge');
-        const inp = document.getElementById('apiKeyInput');
-        if (k) {
-          badge.textContent = 'API Key Ativa';
-          badge.className = 'badge-ok';
-          if (inp) inp.value = k;
-        } else {
-          badge.textContent = 'Sem API Key';
-          badge.className = 'badge-warn';
-        }
-      } catch (_) {}
-    }
+        <!-- ==================== ABA 2: ESTRATÉGIAS ==================== -->
+        <section id="tab-estrategias" class="tab-content hidden flex-1 glass-panel rounded-2xl p-4 sm:p-6 border border-white/10 shadow-2xl flex flex-col gap-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                        <span class="text-goldbrand">📈</span> Arquitetura de Estratégias Executivas
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                        Descreva seu gargalo comercial, meta de escala ou crise. Eu monto o plano de guerra cirúrgico.
+                    </p>
+                </div>
+                <span class="text-xs font-mono px-3 py-1 rounded-lg bg-goldbrand/10 text-goldbrand border border-goldbrand/30 self-start">
+                    MODO CEO // EXECUÇÃO
+                </span>
+            </div>
 
-    function abrirAba(nome) {
-      const abas = ['chat', 'estrategias', 'notas', 'apikey'];
-      abas.forEach((a) => {
-        const painel = document.getElementById('aba-' + a);
-        const btn = document.getElementById('btnTab' + a.charAt(0).toUpperCase() + a.slice(1));
-        if (painel) painel.classList.toggle('active', a === nome);
-        if (btn) btn.classList.toggle('active', a === nome);
-      });
-    }
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+                <!-- Coluna Input -->
+                <div class="lg:col-span-5 flex flex-col gap-3">
+                    <label for="strategy-input" class="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                        Objetivo ou Problema de Negócio
+                    </label>
+                    <textarea 
+                        id="strategy-input" 
+                        rows="7" 
+                        placeholder="Ex: Preciso escalar uma operação SaaS B2B de R$ 15k para R$ 60k/mês em 90 dias sem aumentar o CAC, mas meu funil comercial está travando na qualificação..."
+                        class="w-full flex-1 bg-slatecore text-white placeholder-slate-500 text-sm rounded-xl p-4 border border-white/10 focus:outline-none focus:border-goldbrand/70 transition resize-none"
+                    ></textarea>
 
-    function bip(freq = 660, dur = 0.14) {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur);
-      } catch (_) {}
-    }
-
-    function falarTexto(txt) {
-      if (!txt) return;
-      ultimaFala = txt;
-      bip(720, 0.08);
-      try {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(txt);
-          u.lang = document.getElementById('voiceSelect').value || 'pt-BR';
-          window.speechSynthesis.speak(u);
-        }
-      } catch (_) {}
-    }
-
-    function testarSom() {
-      falarTexto('Som testado com sucesso. Tudo funcionando por aqui.');
-      document.getElementById('audioStatus').textContent = 'Teste de som executado.';
-    }
-
-    function adicionarMsg(autor, texto, ehUsuario) {
-      const box = document.getElementById('chatBox');
-      const div = document.createElement('div');
-      div.className = ehUsuario ? 'msg-user' : 'msg-ai';
-
-      const head = document.createElement('div');
-      head.className = 'msg-head';
-
-      const span = document.createElement('span');
-      span.style.color = ehUsuario ? '#22d3ee' : '#d8b4fe';
-      span.textContent = autor;
-      head.appendChild(span);
-
-      if (!ehUsuario) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'small-btn';
-        b.textContent = '🔊 Ouvir';
-        b.onclick = () => falarTexto(texto);
-        head.appendChild(b);
-      }
-
-      const p = document.createElement('div');
-      p.style.fontSize = '14px';
-      p.style.lineHeight = '1.45';
-      p.style.whiteSpace = 'pre-line';
-      p.textContent = texto;
-
-      div.appendChild(head);
-      div.appendChild(p);
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function consultarGemini(texto) {
-      const apiKey = (localStorage.getItem(KEY_API) || '').trim();
-      if (!apiKey) {
-        return 'Salva sua Gemini API Key na aba "🔑 API Key" primeiro para eu responder com IA.';
-      }
-      try {
-        const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
-        const resp = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: 'Você é a Thanny, resolutiva, direta, humana e levemente sarcástica na medida certa. Responda em português de forma clara.' }]
-            },
-            contents: [{ role: 'user', parts: [{ text: texto }] }]
-          })
-        });
-        const data = await resp.json();
-        if (!resp.ok) {
-          return 'Erro da API: ' + (data && data.error && data.error.message ? data.error.message : resp.status);
-        }
-        return (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || 'Sem resposta.';
-      } catch (err) {
-        return 'Falha de conexão: ' + err.message;
-      }
-    }
-
-    async function enviarMensagem(e) {
-      e.preventDefault();
-      const inp = document.getElementById('chatInput');
-      const txt = inp.value.trim();
-      if (!txt) return;
-
-      adicionarMsg('Você', txt, true);
-      inp.value = '';
-      const btn = document.getElementById('sendBtn');
-      btn.disabled = true;
-
-      const resp = await consultarGemini(txt);
-      adicionarMsg('Thanny', resp, false);
-      falarTexto(resp);
-
-      btn.disabled = false;
-    }
-
-    function toggleGravar() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const st = document.getElementById('audioStatus');
-      const btn = document.getElementById('btnGravar');
-      if (!SR) {
-        st.textContent = 'Microfone via navegador não suportado aqui; digite na caixa de texto.';
-        return;
-      }
-      if (!gravando) {
-        rec = new SR();
-        rec.lang = document.getElementById('voiceSelect').value || 'pt-BR';
-        rec.onresult = (ev) => {
-          const fala = ev.results[0][0].transcript;
-          document.getElementById('chatInput').value = fala;
-          st.textContent = 'Ouvi: "' + fala + '"';
-        };
-        rec.onerror = (ev) => {
-          st.textContent = 'Erro no microfone: ' + ev.error;
-        };
-        rec.onend = () => {
-          gravando = false;
-          btn.textContent = '🎙️ Gravar Áudio';
-        };
-        gravando = true;
-        btn.textContent = '⏹️ Parar';
-        st.textContent = 'Ouvindo...';
-        try { rec.start(); } catch (_) {}
-      } else {
-        gravando = false;
-        btn.textContent = '🎙️ Gravar Áudio';
-        try { rec.stop(); } catch (_) {}
-      }
-    }
-
-    function abrirChamada() {
-      bip(760, 0.12);
-      document.getElementById('callModal').classList.add('open');
-      segundos = 0;
-      document.getElementById('callTimer').textContent = '00:00';
-      clearInterval(timerId);
-      timerId = setInterval(() => {
-        segundos++;
-        const m = String(Math.floor(segundos / 60)).padStart(2, '0');
-        const s = String(segundos % 60).padStart(2, '0');
-        document.getElementById('callTimer').textContent = m + ':' + s;
-      }, 1000);
-      const saudacao = 'Alô! Pode falar, estou ouvindo.';
-      document.getElementById('callAiText').textContent = saudacao;
-      falarTexto(saudacao);
-    }
-
-    function fecharChamada() {
-      bip(440, 0.14);
-      clearInterval(timerId);
-      document.getElementById('callModal').classList.remove('open');
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
-    }
-
-    async function enviarNaChamada(e) {
-      e.preventDefault();
-      const inp = document.getElementById('callInput');
-      const txt = inp.value.trim();
-      if (!txt) return;
-      inp.value = '';
-      document.getElementById('callUserText').textContent = txt;
-      const resp = await consultarGemini(txt);
-      document.getElementById('callAiText').textContent = resp;
-      falarTexto(resp);
-    }
-
-    function salvarApiKey() {
-      const val = document.getElementById('apiKeyInput').value.trim();
-      localStorage.setItem(KEY_API, val);
-      atualizarBadgeApi();
-      document.getElementById('apiMsg').textContent = val ? 'Chave salva!' : 'Digite uma chave válida.';
-    }
-
-    function removerApiKey() {
-      localSto
+                    <!-- Sugestões Rápidas -->
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" class="strategy-preset text-[11px] px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition" data-preset="Quero dobrar a conversão de vendas B2B em 45 dias reduzindo objeções de preço.">
+                            + Dobrar Conversão B2B
+                        </button>
+                        <button type="button" class="strategy-preset text-[11px] px-2.5 py-1 rounded-lg bg-white/5 h
