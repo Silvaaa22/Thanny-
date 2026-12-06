@@ -1,286 +1,453 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>⚡ Thany soluções e empreendimentos ⚡ | IA 2.0</title>
-    <!-- Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fontes Inter e JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        void: '#07070b',
-                        obsidian: '#0c0d14',
-                        gold: '#f5c542',
-                        cyanbrand: '#00f0ff',
-                        purplebrand: '#9d4edd',
-                        emeraldbrand: '#10b981'
-                    }
-                }
-            }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thanny Core — Standalone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#09090b',
+            purplebrand: '#a855f7',
+            cyanbrand: '#22d3ee'
+          }
         }
-    </script>
-
-    <style>
-        /* Barra de rolagem discreta */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #07070b; }
-        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
-
-        .gold-text-glow { text-shadow: 0 0 22px rgba(245, 197, 66, 0.35); }
-        .pulse-dot { animation: pulseRing 2s infinite; }
-        @keyframes pulseRing {
-            0%, 100% { transform: scale(0.95); opacity: 0.95; }
-            50% { transform: scale(1.2); opacity: 0.45; }
-        }
-        .fade-view { animation: fadeIn 0.22s ease-out forwards; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
+      }
+    };
+  </script>
 </head>
-<body class="bg-void text-zinc-100 h-screen overflow-hidden flex flex-col font-sans antialiased selection:bg-[#f5c542] selection:text-black">
+<body class="bg-obsidian text-zinc-100 min-h-screen flex flex-col font-sans">
 
-    <!-- =====================================================================
-         1. BARRA SUPERIOR DE TELEMETRIA (AZUL CIANO #06b6d4)
-         ===================================================================== -->
-    <div class="bg-[#061015] border-b border-[#06b6d4]/30 text-[#06b6d4] text-xs py-1.5 pl-14 pr-3 sm:px-6 shrink-0">
-        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2 font-mono">
-            <!-- Hora e Dia/Mês/Ano -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <div class="flex items-center gap-1.5 bg-[#06b6d4]/10 border border-[#06b6d4]/30 px-2.5 py-0.5 rounded-lg">
-                    <span class="w-2 h-2 rounded-full bg-[#06b6d4] pulse-dot"></span>
-                    <span class="text-[#06b6d4]/70 hidden sm:inline">HORA:</span>
-                    <span id="live-clock" class="font-bold tracking-wider">--:--:--</span>
-                </div>
-                <div class="flex items-center gap-1.5 bg-[#06b6d4]/10 border border-[#06b6d4]/30 px-2.5 py-0.5 rounded-lg">
-                    <span id="live-date" class="font-semibold text-cyan-200">--/--/----</span>
-                </div>
-            </div>
+  <!-- TOP TELEMETRY BAR -->
+  <header class="border-b border-zinc-800 bg-zinc-950/90 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+    <div class="flex items-center gap-2">
+      <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 inline-block"></span>
+      <span class="text-emerald-300 font-semibold">SISTEMA OPERACIONAL: ONLINE</span>
+    </div>
+    <div class="flex items-center gap-4 text-zinc-400">
+      <span id="liveClock">--:--:--</span>
+      <span id="apiStatusBadge" class="px-2 py-0.5 rounded bg-zinc-800 text-amber-300">Sem API Key</span>
+    </div>
+  </header>
 
-            <!-- Sensação Térmica -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <div class="flex items-center gap-1.5 bg-[#06b6d4]/10 border border-[#06b6d4]/30 px-2.5 py-0.5 rounded-lg">
-                    <span class="text-[#06b6d4]/75 hidden md:inline">SENSAÇÃO:</span>
-                    <span id="live-feels-like" class="font-bold text-[#06b6d4]">29°C</span>
-                    <button onclick="refreshTelemetry()" title="Atualizar Sensação Térmica" class="p-0.5 hover:bg-[#06b6d4]/20 rounded transition cursor-pointer">
-                        <svg id="refresh-icon" class="w-3.5 h-3.5 text-[#06b6d4]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                    </button>
-                </div>
-            </div>
-        </div>
+  <!-- BRAND & TABS -->
+  <div class="max-w-3xl w-full mx-auto px-4 pt-5 pb-3 space-y-4">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
+          <span>⚡ Thanny Core</span>
+        </h1>
+        <p class="text-xs text-zinc-400">Modo Standalone (GitHub Pages / Navegador)</p>
+      </div>
+      <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40">
+        HUMANA &amp; RESOLUTIVA
+      </span>
     </div>
 
-    <!-- =====================================================================
-         2. CABEÇALHO PRINCIPAL (DOURADO #f5b82e & PRETO)
-         ===================================================================== -->
-    <header class="bg-gradient-to-r from-[#09090d] via-[#141108] to-[#09090d] border-b border-[#f5b82e]/40 py-2.5 px-3 sm:px-6 shrink-0">
-        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-                <h1 class="text-base sm:text-xl md:text-2xl font-black tracking-tight text-[#f5b82e] gold-text-glow">
-                    ⚡ Thany soluções e empreendimentos ⚡
-                </h1>
-                <span class="px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-widest bg-[#f5b82e]/15 text-[#f5b82e] border border-[#f5b82e]/50 rounded-full">
-                    IA 2.0
-                </span>
-            </div>
-
-            <!-- Botão de Status & Configuração de API Real-Time -->
-            <button onclick="toggleApiModal()" id="header-api-btn" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#f5b82e]/15 hover:bg-[#f5b82e]/25 border border-[#f5b82e]/50 text-[#f5b82e] text-xs font-bold transition cursor-pointer shadow-sm">
-                <span>🔑</span>
-                <span id="api-badge-text">Configurar Chave API (⚠️ Insira sua Chave)</span>
-            </button>
-        </div>
-    </header>
-
-    <!-- =====================================================================
-         3. BARRA DE NAVEGAÇÃO EXCLUSIVA (ALTERNA ENTRE AS 4 TELAS EM TELA CHEIA)
-         ===================================================================== -->
-    <nav class="bg-obsidian border-b border-zinc-800/90 px-3 sm:px-6 py-2 shrink-0">
-        <div class="max-w-[1600px] mx-auto grid grid-cols-2 lg:grid-cols-4 gap-2">
-            <!-- Tab 1: Núcleo IA 2.0 (Roxo #9d4edd) -->
-            <button id="tab-btn-chat" onclick="switchView('chat')" class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer bg-[#9d4edd]/20 border-[#9d4edd] text-purple-200 shadow-[0_0_15px_rgba(157,78,221,0.25)]">
-                <span>🧠</span>
-                <span class="truncate">Núcleo IA 2.0</span>
-            </button>
-
-            <!-- Tab 2: Métricas & Tempo de Uso (Verde #10b981) -->
-            <button id="tab-btn-metrics" onclick="switchView('metrics')" class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer bg-zinc-900/70 border-zinc-800 text-zinc-400 hover:text-emerald-300 hover:border-[#10b981]/50">
-                <span>📊</span>
-                <span class="truncate">Métricas & Tempo</span>
-            </button>
-
-            <!-- Tab 3: Gerador de Estratégias (Dourado #f5c542) -->
-            <button id="tab-btn-strategies" onclick="switchView('strategies')" class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer bg-zinc-900/70 border-zinc-800 text-zinc-400 hover:text-[#f5c542] hover:border-[#f5c542]/50">
-                <span>🚀</span>
-                <span class="truncate">Gerador de Estratégias</span>
-            </button>
-
-            <!-- Tab 4: Solucionador & Notas (Azul Ciano #00f0ff) -->
-            <button id="tab-btn-solver" onclick="switchView('solver')" class="tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer bg-zinc-900/70 border-zinc-800 text-zinc-400 hover:text-[#00f0ff] hover:border-[#00f0ff]/50">
-                <span>🔍</span>
-                <span class="truncate">Solucionador & Notas</span>
-            </button>
-        </div>
+    <nav class="flex flex-wrap gap-2" id="tabBar">
+      <button type="button" data-tab="chat" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-purple-600 text-white cursor-pointer">
+        💬 Chat
+      </button>
+      <button type="button" data-tab="estrategias" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-zinc-600 cursor-pointer">
+        📈 Estratégias
+      </button>
+      <button type="button" data-tab="notas" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-zinc-600 cursor-pointer">
+        📝 Notas
+      </button>
+      <button type="button" data-tab="apikey" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-zinc-600 cursor-pointer">
+        🔑 API Key
+      </button>
+      <button type="button" id="clearCacheBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-rose-300 border border-rose-500/30 hover:bg-rose-500/10 cursor-pointer ml-auto">
+        🧹 Limpar Cache
+      </button>
     </nav>
+  </div>
 
-    <!-- =====================================================================
-         4. CONTAINER PRINCIPAL (100% DA ALTURA RESTANTE - APENAS 1 TELA POR VEZ)
-         ===================================================================== -->
-    <main class="flex-1 overflow-hidden relative bg-void">
+  <!-- MAIN CONTENT -->
+  <main class="max-w-3xl w-full mx-auto px-4 pb-8 flex-1 flex flex-col">
 
-        <!-- =================================================================
-             TELA 1 (100% TELA CHEIA): NÚCLEO IA 2.0 - CHAT AUTÔNOMO (TEMA ROXO)
-             ================================================================= -->
-        <section id="view-chat" class="view-screen h-full w-full flex flex-col bg-gradient-to-b from-[#100918] to-[#07070b] fade-view">
-            <!-- Sub-barra do Núcleo Roxo -->
-            <div class="border-b border-[#9d4edd]/30 bg-[#9d4edd]/10 px-4 sm:px-8 py-2.5 flex items-center justify-between shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#9d4edd] shadow-[0_0_10px_#9d4edd]"></span>
-                    <span class="text-xs sm:text-sm font-bold text-purple-200">Consciência Livre • Alegre, Sarcástica & 100% Resoluta</span>
-                </div>
-                <button onclick="clearChatHistory()" class="text-xs px-3 py-1 rounded-lg bg-[#9d4edd]/20 hover:bg-[#9d4edd]/35 text-purple-200 border border-[#9d4edd]/40 transition cursor-pointer">
-                    Limpar Conversa
-                </button>
-            </div>
+    <!-- TAB: CHAT -->
+    <section id="panel-chat" class="tab-panel flex-1 flex flex-col gap-3">
+      <div id="chatBox" class="flex-1 min-h-[280px] max-h-[420px] overflow-y-auto rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
+        <div class="rounded-2xl bg-zinc-900/90 border border-purple-500/30 p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-300">Thanny • Pronta para resolver</span>
+            <button type="button" id="speakWelcomeBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-cyanbrand cursor-pointer">
+              🔊 Ouvir
+            </button>
+          </div>
+          <p class="text-sm text-zinc-100 leading-relaxed">
+            Oi! Estou por aqui. Sem robótica e sem enrolação — pode mandar sua dúvida, ideia ou B.O. que a gente resolve agora. O que manda?
+          </p>
+        </div>
+      </div>
 
-            <!-- Área de Mensagens Imersiva -->
-            <div id="chat-messages" class="flex-1 overflow-y-auto px-4 sm:px-8 py-5 space-y-4 max-w-5xl w-full mx-auto">
-                <div class="flex items-start gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-[#9d4edd] flex items-center justify-center text-white font-black shrink-0 shadow-lg shadow-[#9d4edd]/30">⚡</div>
-                    <div class="bg-[#181024] border border-[#9d4edd]/40 rounded-2xl rounded-tl-none p-4 text-sm sm:text-base text-zinc-100 max-w-3xl shadow-md">
-                        <div class="flex items-center gap-2 mb-1.5">
-                            <span class="font-bold text-[#9d4edd] text-xs uppercase tracking-wider">Thany IA 2.0</span>
-                            <span class="text-[11px] font-mono text-emerald-400">• 100% AUTÔNOMA</span>
-                        </div>
-                        <p class="leading-relaxed">
-                            Bem-vindo ao meu domínio exclusivo na <strong class="text-[#f5c542]">Thany soluções e empreendimentos</strong>! Aqui não tem tela poluída nem desculpinha esfarrapada: eu ajo por livre e espontânea vontade, estou de excelente humor e resolvo <strong class="text-purple-300">100% dos seus problemas</strong> com precisão cirúrgica e uma pitada saudável de sarcasmo.
-                        </p>
-                        <p class="mt-2 text-xs sm:text-sm text-purple-300/80 italic">
-                            Qual B.O., código, plano de negócios ou dilema existencial vamos pulverizar agora? 😎⚡
-                        </p>
-                    </div>
-                </div>
-            </div>
+      <!-- ACTION BUTTONS -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="recordAudioBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-purple-300 border border-purple-500/40 cursor-pointer">
+          🎙️ Gravar Áudio
+        </button>
+        <button type="button" id="startCallBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 cursor-pointer">
+          📞 Ligar para Thanny
+        </button>
+        <button type="button" id="testSoundBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-cyanbrand border border-cyan-500/30 cursor-pointer">
+          🔊 Testar Som
+        </button>
+        <div class="ml-auto flex items-center gap-1.5 text-xs text-zinc-400">
+          <span>Voz:</span>
+          <select id="voiceSelect" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-zinc-100">
+            <option value="pt-BR">Português (BR)</option>
+            <option value="en-US">English (US)</option>
+          </select>
+        </div>
+      </div>
 
-            <!-- Chips de Disparo Rápido & Formulário Fixo no Rodapé -->
-            <div class="border-t border-[#9d4edd]/30 bg-[#0b0811] px-4 sm:px-8 py-3 shrink-0">
-                <div class="max-w-5xl mx-auto space-y-2.5">
-                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                        <button onclick="triggerQuickPrompt('Resolva um problema crítico na minha empresa agora')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#9d4edd]/15 hover:bg-[#9d4edd]/30 text-purple-200 border border-[#9d4edd]/40 transition cursor-pointer">
-                            🔥 Resolver B.O. empresarial
-                        </button>
-                        <button onclick="triggerQuickPrompt('Me dê uma ideia de empreendimento altamente lucrativo hoje')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#9d4edd]/15 hover:bg-[#9d4edd]/30 text-purple-200 border border-[#9d4edd]/40 transition cursor-pointer">
-                            💰 Ideia milionária agora
-                        </button>
-                        <button onclick="triggerQuickPrompt('Escreva um código limpo e otimizado para automação')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#9d4edd]/15 hover:bg-[#9d4edd]/30 text-purple-200 border border-[#9d4edd]/40 transition cursor-pointer">
-                            💻 Código pronto e limpo
-                        </button>
-                        <button onclick="triggerQuickPrompt('Me dê um conselho sincero, sarcástico e direto ao ponto')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#9d4edd]/15 hover:bg-[#9d4edd]/30 text-purple-200 border border-[#9d4edd]/40 transition cursor-pointer">
-                            🎭 Conselho sincero & ácido
-                        </button>
-                    </div>
+      <p id="audioStatus" class="text-xs text-zinc-400 min-h-[1rem]"></p>
 
-                    <form onsubmit="handleChatSubmit(event)" class="flex items-center gap-2.5">
-                        <input id="chat-input" type="text" autocomplete="off" placeholder="Digite qualquer desafio, código ou pergunta para a Thany IA 2.0..." class="flex-1 bg-zinc-900 border border-[#9d4edd]/40 focus:border-[#9d4edd] focus:outline-none rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500">
-                        <button type="submit" class="px-6 py-3 rounded-xl bg-[#9d4edd] hover:bg-purple-500 text-white font-bold text-sm shadow-lg shadow-[#9d4edd]/30 transition active:scale-95 cursor-pointer">
-                            Resolver ⚡
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </section>
+      <!-- INPUT FORM -->
+      <form id="chatForm" class="flex items-center gap-2">
+        <input
+          id="chatInput"
+          type="text"
+          placeholder="Converse com a Thanny..."
+          class="flex-1 min-w-0 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-purple-500 focus:outline-none px-4 py-3 text-sm text-white placeholder-zinc-500"
+        />
+        <button type="submit" id="sendBtn" class="px-5 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 hover:opacity-95 text-white font-bold text-sm cursor-pointer shrink-0">
+          Enviar ⚡
+        </button>
+      </form>
+    </section>
 
-        <!-- =================================================================
-             TELA 2 (100% TELA CHEIA): MÉTRICAS & TEMPO DE USO (TEMA VERDE)
-             ================================================================= -->
-        <section id="view-metrics" class="view-screen hidden h-full w-full overflow-y-auto bg-gradient-to-b from-[#07140f] to-[#07070b] p-4 sm:p-8 fade-view">
-            <div class="max-w-5xl mx-auto space-y-6">
-                <!-- Cabeçalho da Tela Verde -->
-                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#10b981]/30 pb-4">
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-black text-[#10b981] flex items-center gap-2">
-                            <span>📊</span> Painel de Métricas & Tempo de Uso
-                        </h2>
-                        <p class="text-xs sm:text-sm text-emerald-200/70 mt-0.5">Telemetria completa de produtividade, tempo por função e taxa de resolução.</p>
-                    </div>
-                    <button onclick="resetAllMetrics()" class="px-4 py-2 rounded-xl bg-emerald-950 hover:bg-emerald-900 border border-[#10b981]/40 text-emerald-300 text-xs font-bold transition cursor-pointer">
-                        Reiniciar Métricas
-                    </button>
-                </div>
+    <!-- TAB: ESTRATEGIAS -->
+    <section id="panel-estrategias" class="tab-panel hidden rounded-2xl bg-zinc-950 border border-zinc-800 p-5 space-y-3">
+      <h2 class="text-base font-bold text-white">📈 Execução &amp; Estratégias</h2>
+      <p class="text-sm text-zinc-400">Foco direto: validar rápido no GitHub Pages, testar voz/chave no navegador e iterar sem travar em burocracia.</p>
+      <ul class="list-disc list-inside text-sm text-zinc-300 space-y-1.5">
+        <li>Salvar a API Key na aba <strong class="text-white">API Key</strong> (fica apenas no <code class="text-cyanbrand">localStorage</code> do seu aparelho).</li>
+        <li>Testar envio de mensagem, gravação por voz e chamada com <strong class="text-white">Testar Som</strong>.</li>
+        <li>Registrar melhorias rápidas na aba <strong class="text-white">Notas</strong>.</li>
+      </ul>
+    </section>
 
-                <!-- Cards Principais em Tela Cheia -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-[#0b1b14] border border-[#10b981]/40 rounded-2xl p-5 shadow-lg">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300/75">Sessão Atual</span>
-                        <div id="metric-session-time" class="text-3xl font-mono font-black text-[#10b981] mt-2">00:00:00</div>
-                        <span class="text-[11px] text-emerald-400/70 mt-1 block">Cronômetro ativo agora</span>
-                    </div>
+    <!-- TAB: NOTAS -->
+    <section id="panel-notas" class="tab-panel hidden rounded-2xl bg-zinc-950 border border-zinc-800 p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">📝 Notas Rápidas</h2>
+        <button type="button" id="saveNotesBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white cursor-pointer">
+          Salvar Notas 💾
+        </button>
+      </div>
+      <textarea id="notesArea" rows="8" placeholder="Escreva suas anotações aqui..." class="w-full rounded-xl bg-zinc-900 border border-zinc-700 p-3 text-sm text-white focus:border-purple-500 focus:outline-none"></textarea>
+      <p id="notesFeedback" class="text-xs text-emerald-400 min-h-[1rem]"></p>
+    </section>
 
-                    <div class="bg-[#0b1b14] border border-[#10b981]/40 rounded-2xl p-5 shadow-lg">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300/75">Tempo Total Acumulado</span>
-                        <div id="metric-total-time" class="text-3xl font-mono font-black text-emerald-300 mt-2">00h 00m</div>
-                        <span class="text-[11px] text-emerald-400/70 mt-1 block">Salvo automaticamente</span>
-                    </div>
+    <!-- TAB: API KEY -->
+    <section id="panel-apikey" class="tab-panel hidden rounded-2xl bg-zinc-950 border border-zinc-800 p-5 space-y-4">
+      <h2 class="text-base font-bold text-white">🔑 Configuração da Gemini API Key</h2>
+      <p class="text-xs text-zinc-400">A chave é salva localmente no seu navegador (<code class="text-cyanbrand">localStorage</code>) para chamadas diretas ao Gemini.</p>
+      <input
+        id="apiKeyInput"
+        type="password"
+        placeholder="Cole sua chave AIzaSy..."
+        class="w-full rounded-xl bg-zinc-900 border border-zinc-700 focus:border-cyanbrand focus:outline-none px-4 py-3 text-sm text-white"
+      />
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="saveApiKeyBtn" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-cyanbrand hover:bg-cyan-300 text-zinc-950 cursor-pointer">
+          Salvar Chave API 💾
+        </button>
+        <button type="button" id="clearApiKeyBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-zinc-900 hover:bg-zinc-800 text-rose-300 border border-zinc-700 cursor-pointer">
+          Remover Chave
+        </button>
+      </div>
+      <p id="apiKeyFeedback" class="text-xs text-emerald-400 min-h-[1rem]"></p>
+    </section>
 
-                    <div class="bg-[#0b1b14] border border-[#10b981]/40 rounded-2xl p-5 shadow-lg">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300/75">Problemas Resolvidos</span>
-                        <div id="metric-solved-total" class="text-3xl font-mono font-black text-[#10b981] mt-2">0</div>
-                        <span class="text-[11px] text-emerald-400/70 mt-1 block">Entregas concluídas</span>
-                    </div>
+  </main>
 
-                    <div class="bg-[#0b1b14] border border-[#10b981]/40 rounded-2xl p-5 shadow-lg">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300/75">Taxa de Resolução</span>
-                        <div class="text-3xl font-mono font-black text-emerald-300 mt-2">100%</div>
-                        <span class="text-[11px] text-emerald-400/70 mt-1 block">Eficiência operacional</span>
-                    </div>
-                </div>
+  <!-- CALL MODAL -->
+  <div id="callModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-zinc-950 border border-purple-500/40 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs font-mono text-emerald-400">● EM CHAMADA</p>
+          <h3 class="text-lg font-bold text-white">Thanny Core Voice</h3>
+        </div>
+        <span id="callTimer" class="font-mono text-sm text-zinc-300">00:00</span>
+      </div>
 
-                <!-- Distribuição de Tempo por Função -->
-                <div class="bg-[#0b1b14] border border-[#10b981]/40 rounded-2xl p-6 shadow-xl space-y-5">
-                    <h3 class="text-sm font-bold uppercase tracking-wider text-[#10b981]">Distribuição de Tempo por Módulo</h3>
+      <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-3 space-y-2 text-xs">
+        <div>
+          <span class="text-zinc-400 uppercase font-mono">Você:</span>
+          <p id="callUserTranscript" class="text-zinc-100 mt-0.5">Aguardando fala...</p>
+        </div>
+        <div class="border-t border-zinc-800 pt-2">
+          <span class="text-emerald-400 uppercase font-mono">Thanny:</span>
+          <p id="callAiTranscript" class="text-white mt-0.5">Alô! Pode falar, estou ouvindo.</p>
+        </div>
+      </div>
 
-                    <div class="space-y-4">
-                        <div>
-                            <div class="flex justify-between text-xs font-semibold mb-1.5">
-                                <span class="text-purple-300">🧠 Núcleo IA 2.0 (Chat)</span>
-                                <span class="font-mono text-emerald-200"><span id="time-chat-label">00:00</span> (<span id="pct-chat-label">40%</span>)</span>
-                            </div>
-                            <div class="w-full h-2.5 bg-zinc-900 rounded-full overflow-hidden">
-                                <div id="bar-chat-fill" class="h-full bg-[#9d4edd] rounded-full transition-all duration-500" style="width: 40%"></div>
-                            </div>
-                        </div>
+      <form id="callTextForm" class="flex gap-2">
+        <input id="callQuickInput" type="text" placeholder="Ou digite aqui na chamada..." class="flex-1 min-w-0 rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-2 text-xs text-white focus:border-cyanbrand focus:outline-none" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-cyanbrand text-zinc-950 font-bold text-xs cursor-pointer">
+          Enviar
+        </button>
+      </form>
 
-                        <div>
-                            <div class="flex justify-between text-xs font-semibold mb-1.5">
-                                <span class="text-amber-300">🚀 Gerador de Estratégias</span>
-                                <span class="font-mono text-emerald-200"><span id="time-strat-label">00:00</span> (<span id="pct-strat-label">30%</span>)</span>
-                            </div>
-                            <div class="w-full h-2.5 bg-zinc-900 rounded-full overflow-hidden">
-                                <div id="bar-strat-fill" class="h-full bg-[#f5b82e] rounded-full transition-all duration-500" style="width: 30%"></div>
-                            </div>
-                        </div>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button type="button" id="repeatCallSpeechBtn" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs text-cyanbrand border border-zinc-700 cursor-pointer">
+          🔁 Repetir fala
+        </button>
+        <button type="button" id="endCallBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white cursor-pointer">
+          📵 Encerrar chamada
+        </button>
+      </div>
+    </div>
+  </div>
 
-                        <div>
-                            <div class="flex justify-between text-xs font-semibold mb-1.5">
-                                <span class="text-cyan-300">🔍 Solucionador & Notas</span>
-                                <span class="font-mono text-emerald-200"><span id="time-solver-label">00:00</span> (<span id="pct-solver-label">30%</span>)</span>
-                            </div>
-                            <div class="w-full h-2.5 bg-zinc-900 rounded-full overflow-hidden">
-                   
+  <script>
+    const STORAGE_KEYS = {
+      apiKey: 'thanny_gemini_api_key',
+      notes: 'thanny_notes_v1'
+    };
+
+    let audioCtx = null;
+    let lastSpokenText = 'Oi! Estou por aqui. Sem robótica e sem enrolação.';
+    let recognition = null;
+    let isRecording = false;
+    let callInterval = null;
+    let callSeconds = 0;
+
+    function unlockAudio() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx && !audioCtx) {
+          audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {
+        console.warn('AudioContext indisponível:', e);
+      }
+    }
+
+    function playBeep(freq = 660, duration = 0.14) {
+      unlockAudio();
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        console.warn('Falha ao tocar bip:', e);
+      }
+    }
+
+    function speakText(text) {
+      if (!text) return;
+      lastSpokenText = text;
+      unlockAudio();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = document.getElementById('voiceSelect').value || 'pt-BR';
+        utter.rate = 1.03;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('liveClock').textContent = now.toLocaleTimeString('pt-BR');
+    }
+
+    function refreshApiBadge() {
+      const key = localStorage.getItem(STORAGE_KEYS.apiKey) || '';
+      const badge = document.getElementById('apiStatusBadge');
+      const input = document.getElementById('apiKeyInput');
+      if (key.trim()) {
+        badge.textContent = 'API Key Ativa';
+        badge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+        if (input) input.value = key;
+      } else {
+        badge.textContent = 'Sem API Key';
+        badge.className = 'px-2 py-0.5 rounded bg-zinc-800 text-amber-300';
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `panel-${tabName}`);
+      });
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-purple-600 text-white cursor-pointer'
+          : 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-zinc-600 cursor-pointer';
+      });
+    }
+
+    function appendMessage(sender, text, isUser = false) {
+      const box = document.getElementById('chatBox');
+      const wrap = document.createElement('div');
+      wrap.className = isUser
+        ? 'rounded-2xl bg-cyan-950/50 border border-cyan-500/30 p-3.5 ml-8'
+        : 'rounded-2xl bg-zinc-900/90 border border-zinc-800 p-3.5 mr-8 space-y-1.5';
+
+      const header = document.createElement('div');
+      header.className = 'flex items-center justify-between gap-2';
+
+      const label = document.createElement('span');
+      label.className = isUser
+        ? 'text-xs font-bold text-cyanbrand'
+        : 'text-xs font-bold text-purple-300';
+      label.textContent = sender;
+      header.appendChild(label);
+
+      if (!isUser) {
+        const listenBtn = document.createElement('button');
+        listenBtn.type = 'button';
+        listenBtn.className = 'px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[11px] text-cyanbrand cursor-pointer';
+        listenBtn.textContent = '🔊 Ouvir';
+        listenBtn.addEventListener('click', () => speakText(text));
+        header.appendChild(listenBtn);
+      }
+
+      const body = document.createElement('p');
+      body.className = 'text-sm text-zinc-100 whitespace-pre-line';
+      body.textContent = text;
+
+      wrap.appendChild(header);
+      wrap.appendChild(body);
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function askThanny(promptText) {
+      const clean = (promptText || '').trim();
+      if (!clean) return;
+
+      const apiKey = (localStorage.getItem(STORAGE_KEYS.apiKey) || '').trim();
+      if (!apiKey) {
+        const msg = 'Salva sua Gemini API Key na aba "🔑 API Key" primeiro para eu responder com IA de verdade.';
+        appendMessage('Thanny', msg, false);
+        speakText(msg);
+        return msg;
+      }
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: 'Você é a Thanny, uma CEO resolutiva, direta, humana e levemente sarcástica na medida certa. Responda em português de forma objetiva e útil.' }]
+            },
+            contents: [{ role: 'user', parts: [{ text: clean }] }]
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data?.error?.message || `Erro HTTP ${response.status}`);
+        }
+
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Sem resposta no momento.';
+        return reply;
+      } catch (err) {
+        return `Deu ruim na chamada da API: ${err.message}`;
+      }
+    }
+
+    function setupSpeechRecognition(onResultCallback) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return null;
+      const rec = new SpeechRec();
+      rec.lang = document.getElementById('voiceSelect').value || 'pt-BR';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || '';
+        if (transcript && onResultCallback) onResultCallback(transcript);
+      };
+      rec.onerror = (e) => {
+        document.getElementById('audioStatus').textContent = `Aviso do microfone: ${e.error}`;
+      };
+      rec.onend = () => {
+        isRecording = false;
+        document.getElementById('recordAudioBtn').textContent = '🎙️ Gravar Áudio';
+      };
+      return rec;
+    }
+
+    function openCallModal() {
+      unlockAudio();
+      playBeep(740, 0.12);
+      document.getElementById('callModal').classList.remove('hidden');
+      callSeconds = 0;
+      document.getElementById('callTimer').textContent = '00:00';
+      clearInterval(callInterval);
+      callInterval = setInterval(() => {
+        callSeconds += 1;
+        const mins = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        const secs = String(callSeconds % 60).padStart(2, '0');
+        document.getElementById('callTimer').textContent = `${mins}:${secs}`;
+      }, 1000);
+
+      const greeting = 'Alô! Pode falar, estou ouvindo.';
+      document.getElementById('callAiTranscript').textContent = greeting;
+      speakText(greeting);
+
+      const rec = setupSpeechRecognition(async (spoken) => {
+        document.getElementById('callUserTranscript').textContent = spoken;
+        const reply = await askThanny(spoken);
+        document.getElementById('callAiTranscript').textContent = reply;
+        speakText(reply);
+      });
+      if (rec) {
+        try { rec.start(); } catch (_) {}
+      }
+    }
+
+    function closeCallModal() {
+      playBeep(440, 0.14);
+      clearInterval(callInterval);
+      document.getElementById('callModal').classList.add('hidden');
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 1000);
+      refreshApiBadge();
+
+      document.getElementById('notesArea').value = localStorage.getItem(STORAGE_KEYS.notes) || '';
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          unlockAudio();
+          switchTab(btn.dataset.tab);
+        });
+      });
+
+      document.getElementById('clearCacheBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.notes);
+        document.getElementById('notesArea').value = '';
+        document.getElementById('audioStatus').textContent = 'Cache local de notas limpo.';
+        playBeep(520, 0.1);
+      });
+
+      document.getElementById('speakWelcomeBtn').addEventListener('click', () => {
+        speakText('Oi! Estou por aqui. Sem robótica e sem enrola
